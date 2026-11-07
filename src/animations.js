@@ -210,14 +210,19 @@ export default class Portfolio {
 
       gsap.set('[data-marker]', { scaleX: 0, rotation: -1, transformOrigin: 'left center' });
 
-      // Hero intro: name + description slide out of the vanishing point at the left edge, buttons from the right
+      // Hero intro: name + description slide in from the left edge, photo and buttons from the right
       if (!reduce) {
         const clip = $('[data-hero-clip]');
-        const fade = 'linear-gradient(to right,transparent 0,rgba(0,0,0,.08) 24px,rgba(0,0,0,.3) 56px,rgba(0,0,0,.65) 88px,#000 120px)';
-        Object.assign(clip.style, { overflow: 'hidden', webkitMaskImage: fade, maskImage: fade });
+        // Clip during the intro so the photo and buttons sliding in from the right don't widen the page.
+        // The name's letters rise above its tight line box (Bebas Neue at line-height .76) and the clip stops at the
+        // box edge, so grow the box vertically for the intro (padding offset by an equal negative margin, so nothing
+        // moves) to keep the tops of the letters from being cut off while it slides in.
+        const bleed = Math.ceil(parseFloat(getComputedStyle($('#intro-title')).fontSize) * 0.2) + 'px';
+        const introStyle = { overflow: 'hidden', paddingTop: bleed, marginTop: '-' + bleed, paddingBottom: bleed, marginBottom: '-' + bleed };
+        Object.assign(clip.style, introStyle);
         const cr = clip.getBoundingClientRect();
         const left = $$('[data-hero-left]'), right = $$('[data-hero-right]');
-        gsap.timeline({ delay: 0.15, onComplete: () => Object.assign(clip.style, { overflow: '', webkitMaskImage: '', maskImage: '' }) })
+        gsap.timeline({ delay: 0.15, onComplete: () => Object.assign(clip.style, Object.fromEntries(Object.keys(introStyle).map(k => [k, '']))) })
           .from(left, { x: i => -(left[i].getBoundingClientRect().right - cr.left), duration: 1.2, ease: 'power4.out', stagger: 0.12 })
           .from(right, { x: k => cr.right - right[k].getBoundingClientRect().left, duration: 0.9, ease: 'power4.out', stagger: 0.1 }, '-=0.55');
       }

@@ -30,11 +30,10 @@ a:hover{color:#2563eb}
 @media (max-width:640px){
   /* Hero: breathing room between the logo row and the name once content outgrows the screen */
   #intro{gap:28px}
-  [data-hero-left] > [aria-hidden]{align-items:flex-start !important}
   /* Projects: size cards to fit between the left and right gutters */
   [data-card]{width:calc(100vw - clamp(20px,5vw,72px) - clamp(20px,5vw,72px)) !important}
   /* Narrow cards: keep long titles to fewer lines and the empty-image placeholder clear of the text */
-  [data-card] .hv-card-title{font-size:20px !important}
+  [data-card] .hv-card-title{font-size:18px !important}
   [data-card] .slot-empty{justify-content:flex-start;padding-top:22%}
 }
 
@@ -90,13 +89,36 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
 #modal-title:focus:not(:focus-visible){outline:none}
 #modal-title:focus-visible{outline-color:#5eead4}
 
-/* Top bar: the active section's link gets a highlighter swipe like the section titles' markers (desktop) */
-@media (min-width:641px){
-  [data-topbar] nav a{position:relative;isolation:isolate}
-  [data-topbar] nav a::before{content:"";position:absolute;left:-.12em;right:-.12em;bottom:.05em;height:.5em;background:#5eead4;border-radius:2px;z-index:-1;transform:scaleX(0) rotate(-1deg);transform-origin:left center;transition:transform .55s cubic-bezier(.65,0,.35,1)}
-  [data-topbar] nav a.is-active::before{transform:scaleX(1) rotate(-1deg)}
-  [data-topbar] nav a.is-active:not(:hover){color:#1f2937}
-}
-@media (min-width:641px) and (prefers-reduced-motion:reduce){
+/* Top bar: the active section's link gets a highlighter swipe like the section titles' markers */
+[data-topbar] nav a{position:relative;isolation:isolate}
+[data-topbar] nav a::before{content:"";position:absolute;left:-.12em;right:-.12em;bottom:.05em;height:.5em;background:#5eead4;border-radius:2px;z-index:-1;transform:scaleX(0) rotate(-1deg);transform-origin:left center;transition:transform .55s cubic-bezier(.65,0,.35,1)}
+[data-topbar] nav a.is-active::before{transform:scaleX(1) rotate(-1deg)}
+[data-topbar] nav a.is-active:not(:hover){color:#1f2937}
+@media (prefers-reduced-motion:reduce){
   [data-topbar] nav a::before{transition:none}
+}
+/* Phones: smaller top bar links */
+@media (max-width:640px){
+  [data-topbar] nav{font-size:13px !important}
+}
+
+/* Phones: tighter text */
+@media (max-width:640px){
+  /* Hero: the big wave beside the description gives way to a small inline one before "Hey" */
+  div[data-hero-left]{grid-template-columns:minmax(0,1fr) !important}
+  div[data-hero-left] > [aria-hidden]{display:none !important}
+  [data-wave-inline]{display:inline !important}
+  div[data-hero-left] > p{font-size:16px !important}
+  /* Project cards (title size is set with the card width rules above) */
+  [data-card] p{font-size:15px !important}
+  [data-card] ul li{font-size:13px !important;padding:4px 10px !important}
+  /* Project dialog */
+  #modal-title{font-size:22px !important}
+  [data-modal-desc]{font-size:15px !important}
+  [data-tab-panel] p{font-size:15px !important}
+  [data-modal-role]{font-size:15px !important}
+  [data-modal-link]{font-size:14px !important}
+  [data-modal-tags] li{font-size:13px !important}
+  /* Contact */
+  [data-contact-lede]{font-size:16px !important}
 }
