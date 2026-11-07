@@ -1,0 +1,6 @@
+# Short and mistyped URLs for the Hoop Shoot League pages (Cloudflare Pages redirects).
+/privacy-policy /hoop-shoot/privacy/ 301
+/privacy /hoop-shoot/privacy/ 301
+/support /hoop-shoot/support/ 301
+/hoop-shoot/privacy-policy /hoop-shoot/privacy/ 301
+/hoop-shoot-league /hoop-shoot/ 301
