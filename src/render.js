@@ -4,6 +4,18 @@ import config from './config.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pad2 = n => String(n).padStart(2, '0');
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Tab text is plain text with one bit of markup: [label](url) becomes a link. [label](#project:<id>) opens
+// another project's details in the same dialog. An empty url, [label](), is a placeholder for a page that
+// doesn't exist yet: it reads as a link but goes nowhere until filled in.
+const LINK = "font-weight:600;color:#1d4ed8;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px";
+const richText = s => esc(s).replace(/\[([^\]]+)\]\(([^)]*)\)/g, (_, label, url) =>
+  /^#project:[\w-]+$/.test(url)
+    ? `<a href="#" data-open-project="${url.slice(9)}" style="${LINK}">${label}</a>`
+    : /^(https?:\/\/|\/)/.test(url)
+    ? `<a href="${url}" target="_blank" rel="noopener" style="${LINK}">${label}<span class="sr-only"> (opens in a new tab)</span></a>`
+    : `<a data-link-pending="" aria-disabled="true" style="${LINK};cursor:default">${label}</a>`);
 
 const HERO_FILTERS = {
   'Brand duotone': 'grayscale(1) contrast(1.12) brightness(1.04)',
@@ -45,15 +57,17 @@ export function renderPage(projects, toolbelt) {
 
   // Project cards
   P.querySelector('[data-track]').innerHTML = projects.map((p, i) => {
-    const media = p.image
-      ? `<img src="${esc(p.image)}" alt="${esc(p.imageAlt || p.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">`
+    const media = p.video
+      ? `<video data-card-video="" muted loop playsinline ${reduceMotion() ? '' : 'autoplay '}preload="${reduceMotion() ? 'none' : 'auto'}" poster="${esc(p.image)}" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${esc(p.imagePos || '50% 50%')};display:block"><source src="${esc(p.video)}" type="video/mp4"></video>`
+      : p.image
+      ? `<img src="${esc(p.image)}" alt="${esc(p.imageAlt || p.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${esc(p.imagePos || '50% 50%')};display:block">`
       : `<div class="slot-empty" aria-hidden="true">${SLOT_ICON}<div class="cap">Drop a screenshot of ${esc(p.name)}</div><div class="ring"></div></div>`;
     // The title is the button that opens the project's details dialog (a project's link lives inside the dialog)
     const href = 'href="#" role="button" aria-haspopup="dialog" aria-controls="project-dialog"';
     return `
       <article data-card="" data-index="${i}" aria-labelledby="card-title-${i}" style="cursor:pointer;flex:none;position:relative;width:clamp(320px,62vw,960px);height:100%;border-radius:12px;overflow:hidden;background:#e5e7eb;box-shadow:0 16px 40px rgba(31,41,55,.14)">
         ${media}
-        <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(to top,rgba(17,24,39,.92) 0%,rgba(17,24,39,.6) 40%,rgba(17,24,39,0) 100%);pointer-events:none"></div>
+        <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(to top,rgba(17,24,39,.97) 0%,rgba(17,24,39,.94) 34%,rgba(17,24,39,.62) 54%,rgba(17,24,39,.18) 74%,rgba(17,24,39,0) 100%);pointer-events:none"></div>
         <div style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:12px;padding:clamp(20px,2.6vw,36px);pointer-events:none">
           <div style="display:flex;align-items:baseline;gap:14px"><span aria-hidden="true" style="font:500 12px 'JetBrains Mono',monospace;color:#f3f4f6">${pad2(i + 1)}</span><h3 id="card-title-${i}" class="h-reset"><a ${href} data-card-title="" class="hv-card-title" style="font:700 clamp(24px,2.6vw,38px)/1.15 'Inter';letter-spacing:-.02em;color:#ffffff;pointer-events:auto">${esc(p.name)} <span aria-hidden="true">→</span></a></h3></div>
           <p style="margin:0;font-size:17px;line-height:1.5;color:#e5e7eb">${esc(p.desc)}</p>
@@ -61,6 +75,13 @@ export function renderPage(projects, toolbelt) {
         </div>
       </article>`;
   }).join('');
+
+  // Card videos only play while they're on screen (the projects track slides them in and out sideways)
+  const vids = P.querySelectorAll('[data-card-video]');
+  if (vids.length && !reduceMotion() && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())));
+    vids.forEach(v => io.observe(v));
+  }
 
   // Toolbelt: one panel per group in the grid
   $('[data-toolbelt]').innerHTML = toolbelt.map((g, i) => `
@@ -83,7 +104,16 @@ export function renderModal(p, i, tab, toolbelt) {
   q('[data-modal-tags]').innerHTML = p.tags.map(t => chip(tag(t), '6px 13px', '14px')).join('');
   const img = q('[data-modal-img]');
   img.style.display = p.image ? 'block' : 'none';
-  if (p.image) { img.src = p.image; img.alt = p.imageAlt || p.name; } else img.removeAttribute('src');
+  if (p.image) { img.src = p.image; img.alt = p.imageAlt || p.name; img.style.objectPosition = p.imagePos || '50% 50%'; } else img.removeAttribute('src');
+  const vid = q('[data-modal-video]');
+  if (p.video) {
+    img.style.display = 'none';
+    vid.poster = p.image || ''; vid.style.objectPosition = p.imagePos || '50% 50%'; vid.style.display = 'block';
+    if (vid.getAttribute('src') !== p.video) vid.src = p.video;
+    if (!reduceMotion()) vid.play().catch(() => {});
+  } else {
+    vid.pause(); vid.removeAttribute('src'); vid.removeAttribute('poster'); vid.load(); vid.style.display = 'none';
+  }
   const link = q('[data-modal-link]');
   link.style.display = p.link ? 'inline-block' : 'none';
   if (p.link) link.href = p.link; else link.removeAttribute('href');
@@ -99,11 +129,30 @@ export function renderModal(p, i, tab, toolbelt) {
     list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', 'Project details'); list.removeAttribute('aria-hidden');
     panel.setAttribute('role', 'tabpanel'); panel.setAttribute('tabindex', '0');
   }
-  const TAB = "background:none;border:0;padding:0 0 12px;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#6b7280";
+  const TAB = "flex:none;white-space:nowrap;background:none;border:0;padding:0 0 6px;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#6b7280";
   q('[data-tab-ink]').insertAdjacentHTML('beforebegin', p.tabs.map((t, k) => single
     ? `<span data-tab="" data-tab-index="0" style="${TAB};display:inline-block">${esc(t.label)}</span>`
     : `<button data-tab="" data-tab-index="${k}" id="tab-${k}" role="tab" aria-selected="false" aria-controls="tab-panel" class="hv-tab" style="${TAB};cursor:pointer">${esc(t.label)}</button>`).join(''));
+  list.scrollLeft = 0;
   renderTab(p, tab);
+  updateTabFades();
+}
+
+// Fade the edge of the tab row that has more tabs past it
+export function updateTabFades() {
+  const list = document.querySelector('[data-tablist]'), wrap = list && list.parentElement;
+  if (!wrap) return;
+  const max = list.scrollWidth - list.clientWidth;
+  wrap.classList.toggle('fade-l', list.scrollLeft > 1);
+  wrap.classList.toggle('fade-r', list.scrollLeft < max - 1);
+}
+
+// Bring a tab fully into view inside the row, clear of the fades
+export function revealTab(btn) {
+  const list = btn.parentElement, pad = 56;
+  const l = btn.offsetLeft - pad, r = btn.offsetLeft + btn.offsetWidth + pad - list.clientWidth;
+  const to = list.scrollLeft > l ? l : list.scrollLeft < r ? r : null;
+  if (to !== null) list.scrollTo({ left: Math.max(0, to), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 export function renderTab(p, tab) {
@@ -116,8 +165,11 @@ export function renderTab(p, tab) {
   });
   const panel = document.querySelector('[data-tab-panel]');
   if (p.tabs.length > 1) panel.setAttribute('aria-labelledby', 'tab-' + t);
-  panel.innerHTML = p.tabs[t].paras.map(para =>
-    `<p style="margin:0;font-size:17px;line-height:1.65;color:#374151;text-wrap:pretty">${esc(para)}</p>`).join('');
+  const tb = p.tabs[t];
+  panel.innerHTML = tb.paras.map(para =>
+    `<p style="margin:0;font-size:17px;line-height:1.65;color:#374151;text-wrap:pretty">${richText(para)}</p>`).join('')
+    // Optional link at the end of a tab, styled like the dialog's "Visit project" link
+    + (tb.link ? `<p style="margin:4px 0 0"><a href="${esc(tb.link.href)}" target="_blank" rel="noopener" class="hv-mail" style="display:inline-block;font-size:15px;font-weight:600;border-bottom:1.5px solid #1f2937;padding-bottom:1px">${esc(tb.link.text)}<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></p>` : '');
 }
 
 // Breakpoint layouts for the hero grid and About section (the design's `hero` / `about` render values)

@@ -122,3 +122,10 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
   /* Contact */
   [data-contact-lede]{font-size:16px !important}
 }
+
+/* Project dialog tabs: a sideways-scrolling row with white fades on whichever edge has more tabs (render.js sets the classes) */
+[data-tablist]::-webkit-scrollbar{display:none}
+[data-tabs-wrap]::before,[data-tabs-wrap]::after{content:"";position:absolute;top:-6px;bottom:2px;width:64px;z-index:1;pointer-events:none;opacity:0;transition:opacity .2s ease}
+[data-tabs-wrap]::before{left:-6px;background:linear-gradient(to left,rgba(255,255,255,0),#ffffff 85%)}
+[data-tabs-wrap]::after{right:-6px;background:linear-gradient(to right,rgba(255,255,255,0),#ffffff 85%)}
+[data-tabs-wrap].fade-l::before,[data-tabs-wrap].fade-r::after{opacity:1}

@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import config from './config.js';
-import { renderModal, renderTab, applyLayout, layoutKey } from './render.js';
+import { renderModal, renderTab, applyLayout, layoutKey, updateTabFades, revealTab } from './render.js';
 
 export default class Portfolio {
   constructor(projects, toolbelt) {
@@ -17,6 +17,8 @@ export default class Portfolio {
   bind() {
     document.addEventListener('click', e => {
       const t = e.target.closest ? e.target : e.target.parentElement;
+      const op = t.closest('[data-open-project]');
+      if (op) { e.preventDefault(); return this.switchProject(op.dataset.openProject); }
       const go = t.closest('[data-go]');
       if (go) return this.go(+go.dataset.go, e);
       const tab = t.closest('[data-tab]');
@@ -82,14 +84,33 @@ export default class Portfolio {
     gsap.set(card, { visibility: 'hidden' });
     // Screen readers announce "<project>, dialog" and its heading as soon as it opens
     title.focus({ preventScroll: true });
-    const tl = gsap.timeline({ onComplete: () => { this._modalBusy = false; this._inkSel = null; this.updateInk(); } })
+    const tl = gsap.timeline({ onComplete: () => { this._modalBusy = false; this._inkSel = null; this.updateInk(); updateTabFades(); } })
       .to(bd, { autoAlpha: 1, duration: 0.4 }, 0)
       .to(m, { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h, duration: 0.75, ease: 'power3.inOut' }, 0)
       .to(media, { height: Math.round(h * 0.42), duration: 0.75, ease: 'power3.inOut' }, 0)
-      .add(() => { this._inkSel = null; this.updateInk(); }, 0.55)
+      .add(() => { this._inkSel = null; this.updateInk(); updateTabFades(); }, 0.55)
       .to([body, close], { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.55);
     // Reduced motion: no morph, the dialog simply appears
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) tl.progress(1);
+  }
+
+  // A link inside one project's details that opens another project: swap the dialog's content in place, and
+  // move the page behind it to that project's card so closing the dialog lands on the right card
+  switchProject(id) {
+    const i = this.projects.findIndex(p => p.id === id);
+    if (i < 0 || !this._modalOpen || this._modalBusy || i === this.state.sel) return;
+    const card = this.cards[i], h = this.hs[0];
+    gsap.set(this._card, { visibility: 'visible' }); gsap.set(card, { visibility: 'hidden' });
+    this._card = card; this._returnFocus = card.querySelector('[data-card-title]') || this._returnFocus;
+    window.scrollTo(0, h.st.start + Math.min(h.dist(), h.cardX(card)));
+    this.state = { sel: i, tab: 0 };
+    renderModal(this.projects[i], i, 0, this.toolbelt);
+    this._inkSel = null; this.updateInk(); updateTabFades();
+    const m = document.querySelector('[data-modal]'), body = m.querySelector('[data-modal-body]');
+    body.scrollTop = 0;
+    m.querySelector('#modal-title').focus({ preventScroll: true });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      gsap.fromTo([m.querySelector('[data-modal-media]'), body], { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
   }
 
   selectTab(k) {
@@ -107,7 +128,8 @@ export default class Portfolio {
     const btn = document.querySelectorAll('[data-tab]')[this.state?.tab ?? 0];
     if (!ink || !btn) return;
     const first = this._inkSel !== this.state?.sel; this._inkSel = this.state?.sel;
-    gsap.to(ink, { x: btn.offsetLeft, width: btn.offsetWidth, y: btn.offsetTop + btn.offsetHeight - ink.parentNode.offsetHeight, duration: first ? 0 : 0.35, ease: 'power3.out' });
+    gsap.to(ink, { x: btn.offsetLeft, width: btn.offsetWidth, duration: first ? 0 : 0.35, ease: 'power3.out' });
+    if (!first) revealTab(btn);
   }
 
   closeProject() {
@@ -121,6 +143,7 @@ export default class Portfolio {
     window.removeEventListener('keydown', this._esc); window.removeEventListener('keydown', this._trap);
     const tl = gsap.timeline({ onComplete: () => {
         gsap.set(card, { visibility: 'visible' }); gsap.set(m, { visibility: 'hidden' });
+        m.querySelector('[data-modal-video]').pause();
         this._modalOpen = false; this._modalBusy = false;
         (this._inert || []).forEach(el => { el.inert = false; });
         if (this._returnFocus) this._returnFocus.focus({ preventScroll: true });
@@ -145,6 +168,17 @@ export default class Portfolio {
 
   mount() {
     this.bind();
+    // Tab row: keep the edge fades in step with its scroll position, and let a vertical mouse wheel scroll it
+    // sideways while it still has room to move (at either end the wheel scrolls the dialog as usual)
+    const tabList = document.querySelector('[data-tablist]');
+    tabList.addEventListener('scroll', updateTabFades, { passive: true });
+    tabList.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = tabList.scrollWidth - tabList.clientWidth;
+      if (max <= 0 || (e.deltaY < 0 && tabList.scrollLeft <= 0) || (e.deltaY > 0 && tabList.scrollLeft >= max - 1)) return;
+      e.preventDefault(); tabList.scrollLeft += e.deltaY;
+    }, { passive: false });
+    window.addEventListener('resize', updateTabFades);
     // Re-lay out the hero/About when crossing a breakpoint, then let ScrollTrigger re-measure
     this._bp = layoutKey();
     this._onResize = () => { if (layoutKey() !== this._bp) { this._bp = applyLayout(); ScrollTrigger.refresh(); } };
@@ -222,10 +256,19 @@ export default class Portfolio {
         Object.assign(clip.style, introStyle);
         const cr = clip.getBoundingClientRect();
         const left = $$('[data-hero-left]'), right = $$('[data-hero-right]');
-        gsap.timeline({ delay: 0.15, onComplete: () => Object.assign(clip.style, Object.fromEntries(Object.keys(introStyle).map(k => [k, '']))) })
-          .from(left, { x: i => -(left[i].getBoundingClientRect().right - cr.left), duration: 1.2, ease: 'power4.out', stagger: 0.12 })
-          .from(right, { x: k => cr.right - right[k].getBoundingClientRect().left, duration: 0.9, ease: 'power4.out', stagger: 0.1 }, '-=0.55');
+        // The photo waits just past the clip's right edge, where its drop shadow would still bleed into view as a
+        // grey strip. Drop the shadow to transparent for the slide and fade it back in as the photo lands.
+        const photo = $('[data-hero-photo]'), shadow = photo.style.boxShadow, sh = { a: 0 };
+        const shade = () => { photo.style.boxShadow = shadow.replace(/,\s*[\d.]+\)/, ',' + sh.a + ')'); };
+        shade();
+        gsap.timeline({ delay: 0.05, onComplete: () => { Object.assign(clip.style, Object.fromEntries(Object.keys(introStyle).map(k => [k, '']))); photo.style.boxShadow = shadow; } })
+          .from(left, { x: i => -(left[i].getBoundingClientRect().right - cr.left), duration: 0.9, ease: 'power4.out', stagger: 0.1, immediateRender: true })
+          .from(right, { x: k => cr.right - right[k].getBoundingClientRect().left, duration: 0.7, ease: 'power4.out', stagger: 0.08, immediateRender: true }, '<0.2')
+          .to(sh, { a: 0.12, duration: 0.4, ease: 'power2.out', onUpdate: shade }, '<0.3');
       }
+      // The from() tweens above have already moved the hero pieces off-screen (immediateRender), so the
+      // pre-script hiding from index.html can come off in the same frame with nothing visible in between.
+      document.documentElement.classList.remove('hero-pending');
 
       this.pos = [];
       $$('[data-sec]').forEach((sec, i) => {
@@ -233,7 +276,7 @@ export default class Portfolio {
         this.pos[i] = h ? h.st : ScrollTrigger.create({ trigger: sec, start: 'top top' });
         const tl = gsap.timeline({ paused: true }), marker = $('[data-marker]', sec);
         // Not every section has a marker (Toolbelt has no visible title)
-        if (marker) tl.to(marker, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' }, i === 0 && !reduce ? 1.4 : 0.15);
+        if (marker) tl.to(marker, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' }, i === 0 && !reduce ? 1.0 : 0.15);
         ScrollTrigger.create({
           trigger: sec, start: 'top 55%', end: h ? () => '+=' + (innerHeight * 1.1 + h.dist()) : 'bottom 45%',
           onToggle: s => (s.isActive ? tl.play() : tl.reverse())
@@ -241,7 +284,7 @@ export default class Portfolio {
         const rev = $$('[data-reveal]', sec);
         if (rev.length && !reduce) gsap.from(rev, {
           y: 28, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07,
-          delay: i === 0 ? 0.5 : 0,
+          delay: i === 0 ? 0.35 : 0,
           scrollTrigger: { trigger: sec, start: 'top 70%', once: true }
         });
       });

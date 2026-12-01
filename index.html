@@ -11,6 +11,11 @@
 <!-- Adobe Fonts kit for Protipo: replace KIT_ID with your Typekit project ID -->
 <!-- <link rel="stylesheet" href="https://use.typekit.net/KIT_ID.css"> -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Hero intro: the pieces that fly in are hidden until the script has placed them off-screen, so a cold load
+     doesn't paint the finished hero first. Only applies when JS runs; animations.js removes the class (and a
+     fallback reveals everything if the script never arrives). -->
+<style>.hero-pending [data-hero-left],.hero-pending [data-hero-right]{visibility:hidden}</style>
+<script>document.documentElement.classList.add('hero-pending');setTimeout(function(){document.documentElement.classList.remove('hero-pending')},4000)</script>
 </head>
 <body>
 
@@ -165,6 +170,8 @@
 <div data-modal="" id="project-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc" style="position:fixed;left:0;top:0;width:0;height:0;z-index:60;border-radius:12px;overflow:hidden;background:#ffffff;box-shadow:0 30px 80px rgba(17,24,39,.35);display:flex;flex-direction:column;visibility:hidden">
   <div data-modal-media="" style="position:relative;flex:none;height:100%;background:#1f2937">
     <img data-modal-img="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+    <!-- Shown instead of the image when the project has a video (render.js) -->
+    <video data-modal-video="" muted loop playsinline preload="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
     <div style="position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(to top,rgba(17,24,39,.92) 0%,rgba(17,24,39,.6) 40%,rgba(17,24,39,0) 100%);pointer-events:none"></div>
     <div style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px;padding:clamp(20px,2.6vw,36px)">
       <div style="display:flex;align-items:baseline;gap:14px"><span data-modal-num="" aria-hidden="true" style="font:500 12px 'JetBrains Mono',monospace;color:#d1d5db"></span><h2 id="modal-title" data-modal-name="" tabindex="-1" style="margin:0;font:700 clamp(24px,3vw,44px)/1.1 'Inter';letter-spacing:-.02em;color:#ffffff"></h2></div>
@@ -175,9 +182,13 @@
   <div data-modal-body="" style="flex:1;min-height:0;overflow:auto;opacity:0">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:clamp(28px,4vw,56px);padding:clamp(24px,3.4vw,48px)">
       <div style="flex:2 1 420px;min-width:0;display:flex;flex-direction:column;gap:22px">
-        <div data-tablist="" role="tablist" aria-label="Project details" style="position:relative;display:flex;flex-wrap:wrap;gap:4px 26px;border-bottom:1.5px solid #e5e7eb">
-          <!-- tabs rendered per project -->
-          <span data-tab-ink="" aria-hidden="true" style="position:absolute;left:0;bottom:-1.5px;height:2px;width:0;background:#2563eb"></span>
+        <!-- The tab row scrolls sideways when the tabs don't fit; the wrapper fades whichever edge has more to show.
+             The row is padded (and pulled back by the same negative margin) so keyboard focus rings aren't clipped. -->
+        <div data-tabs-wrap="" style="position:relative">
+          <div data-tablist="" role="tablist" aria-label="Project details" style="position:relative;display:flex;gap:26px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding:6px 6px 6px;margin:-6px -6px 0;box-shadow:inset 0 -1.5px 0 #e5e7eb">
+            <!-- tabs rendered per project -->
+            <span data-tab-ink="" aria-hidden="true" style="position:absolute;left:0;bottom:0;height:2px;width:0;background:#2563eb"></span>
+          </div>
         </div>
         <div id="tab-panel" data-tab-panel="" role="tabpanel" tabindex="0" style="display:flex;flex-direction:column;gap:16px"></div>
       </div>
