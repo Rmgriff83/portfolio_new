@@ -8,6 +8,12 @@
     "imageAlt": "Hoop Shoot League trailer: phone gameplay of flicking basketballs at hoops on outdoor courts and an arcade cage, with captions for league play, powerups and collectibles",
     "imagePos": "50% 50%",
     "link": "https://apps.apple.com/us/app/hoop-shoot-league/id6826721173",
+    "moreLinks": [
+      {
+        "href": "/hoop-shoot/",
+        "text": "Hoop Shoot League page"
+      }
+    ],
     "role": "Game design & development",
     "skills": [
       "Godot",
@@ -24,6 +30,8 @@
       "Google AdMob",
       "In-App Purchases",
       "iOS",
+      "Sound Design",
+      "GarageBand",
       "UX/UI"
     ],
     "tabs": [
@@ -160,6 +168,8 @@
       "Cloud Integrations",
       "iOS",
       "Google Play",
+      "Sound Design",
+      "GarageBand",
       "UX/UI"
     ],
     "tabs": [
@@ -230,7 +240,6 @@
       "JavaScript",
       "Gemini API",
       "API Integration",
-      "Cloud Storage",
       "Cloud Integrations",
       "Kubernetes",
       "Nginx",

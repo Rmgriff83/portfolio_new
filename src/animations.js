@@ -19,6 +19,8 @@ export default class Portfolio {
       const t = e.target.closest ? e.target : e.target.parentElement;
       const op = t.closest('[data-open-project]');
       if (op) { e.preventDefault(); return this.switchProject(op.dataset.openProject); }
+      if (t.closest('[data-modal-prev]')) return this.stepProject(-1);
+      if (t.closest('[data-modal-next]')) return this.stepProject(1);
       const go = t.closest('[data-go]');
       if (go) return this.go(+go.dataset.go, e);
       const tab = t.closest('[data-tab]');
@@ -51,12 +53,13 @@ export default class Portfolio {
     this._modalBusy = true;
     this.state = { sel: i, tab: 0 };
     renderModal(this.projects[i], i, 0, this.toolbelt);
-    this.updateInk();
+    this.updateInk(); this.labelNav();
     const m = document.querySelector('[data-modal]'), media = m.querySelector('[data-modal-media]');
-    const body = m.querySelector('[data-modal-body]'), close = m.querySelector('[data-modal-close]');
+    const body = m.querySelector('[data-modal-body]'), close = [...m.querySelectorAll('[data-modal-close], [data-modal-prev], [data-modal-next]')];
     const bd = document.querySelector('[data-modal-backdrop]');
     const r = card.getBoundingClientRect();
-    const w = Math.min(innerWidth * 0.92, 1120), h = innerHeight * 0.9;
+    // Desktop leaves room either side for the chevrons floating beside the dialog (styles.css, same breakpoint)
+    const w = matchMedia('(min-width: 1024px)').matches ? Math.min(innerWidth - 160, 1120) : Math.min(innerWidth * 0.92, 1120), h = innerHeight * 0.9;
     this._card = card; this._modalOpen = true;
     // Everything behind the dialog goes inert (unfocusable, hidden from screen readers); focus returns here on close
     this._returnFocus = card.querySelector('[data-card-title]') || document.activeElement;
@@ -65,7 +68,7 @@ export default class Portfolio {
     this._lock = ev => { if (!(ev.target.closest && ev.target.closest('[data-modal-body]'))) ev.preventDefault(); };
     window.addEventListener('wheel', this._lock, { passive: false });
     window.addEventListener('touchmove', this._lock, { passive: false });
-    this._esc = ev => { if (ev.key === 'Escape') this.closeProject(); else if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key) && !(ev.target.closest && ev.target.closest('[data-modal-body], button, a'))) ev.preventDefault(); };
+    this._esc = ev => { if (ev.key === 'Escape') this.closeProject(); else if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && !(ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) && !(ev.target.closest && ev.target.closest('[data-tab]'))) { ev.preventDefault(); this.stepProject(ev.key === 'ArrowLeft' ? -1 : 1); } else if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key) && !(ev.target.closest && ev.target.closest('[data-modal-body], button, a'))) ev.preventDefault(); };
     window.addEventListener('keydown', this._esc);
     // Keep Tab / Shift+Tab inside the dialog (the inert background also keeps focus off the page)
     const title = m.querySelector('#modal-title');
@@ -80,7 +83,7 @@ export default class Portfolio {
     window.addEventListener('keydown', this._trap);
     body.scrollTop = 0;
     gsap.set(m, { visibility: 'visible', left: r.left, top: r.top, width: r.width, height: r.height });
-    gsap.set(media, { height: r.height }); gsap.set([body, close], { opacity: 0 });
+    gsap.set(media, { height: r.height }); gsap.set([body, ...close], { opacity: 0 });
     gsap.set(card, { visibility: 'hidden' });
     // Screen readers announce "<project>, dialog" and its heading as soon as it opens
     title.focus({ preventScroll: true });
@@ -89,28 +92,66 @@ export default class Portfolio {
       .to(m, { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h, duration: 0.75, ease: 'power3.inOut' }, 0)
       .to(media, { height: Math.round(h * 0.42), duration: 0.75, ease: 'power3.inOut' }, 0)
       .add(() => { this._inkSel = null; this.updateInk(); updateTabFades(); }, 0.55)
-      .to([body, close], { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.55);
+      .to([body, ...close], { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.55);
     // Reduced motion: no morph, the dialog simply appears
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) tl.progress(1);
   }
 
-  // A link inside one project's details that opens another project: swap the dialog's content in place, and
-  // move the page behind it to that project's card so closing the dialog lands on the right card
+  // A link inside one project's details that opens another project (direction follows the project order)
   switchProject(id) {
     const i = this.projects.findIndex(p => p.id === id);
-    if (i < 0 || !this._modalOpen || this._modalBusy || i === this.state.sel) return;
-    const card = this.cards[i], h = this.hs[0];
-    gsap.set(this._card, { visibility: 'visible' }); gsap.set(card, { visibility: 'hidden' });
-    this._card = card; this._returnFocus = card.querySelector('[data-card-title]') || this._returnFocus;
-    window.scrollTo(0, h.st.start + Math.min(h.dist(), h.cardX(card)));
-    this.state = { sel: i, tab: 0 };
-    renderModal(this.projects[i], i, 0, this.toolbelt);
-    this._inkSel = null; this.updateInk(); updateTabFades();
+    if (i >= 0) this.goToProject(i, { dir: i > this.state.sel ? 1 : -1 });
+  }
+
+  // Previous / next with wrap-around (chevrons and the arrow keys)
+  stepProject(dir) {
+    const n = this.projects.length;
+    this.goToProject((this.state.sel + dir + n) % n, { dir });
+  }
+
+  // The chevrons are named for where they go, e.g. "Next project: Bball Sim"
+  labelNav() {
+    const n = this.projects.length, i = this.state.sel, m = document.querySelector('[data-modal]');
+    m.querySelector('[data-modal-prev]').setAttribute('aria-label', 'Previous project: ' + this.projects[(i - 1 + n) % n].name);
+    m.querySelector('[data-modal-next]').setAttribute('aria-label', 'Next project: ' + this.projects[(i + 1) % n].name);
+  }
+
+  // Swap the open dialog to another project in place: the old content slides out one way and the new content
+  // slides in from the other. The page behind moves to that project's card so closing lands on the right card.
+  goToProject(i, { dir = 1 } = {}) {
+    if (!this._modalOpen || this._modalBusy || i === this.state.sel || !this.projects[i]) return;
+    this._modalBusy = true;
     const m = document.querySelector('[data-modal]'), body = m.querySelector('[data-modal-body]');
-    body.scrollTop = 0;
-    m.querySelector('#modal-title').focus({ preventScroll: true });
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      gsap.fromTo([m.querySelector('[data-modal-media]'), body], { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+    const title = m.querySelector('#modal-title'), status = m.querySelector('[data-modal-status]');
+    const parts = () => [m.querySelector('[data-modal-img]'), m.querySelector('[data-modal-video]'), m.querySelector('[data-modal-head]')];
+    const inner = body.firstElementChild;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Focus that lives inside content about to be replaced (or already lost) moves to the new title afterwards;
+    // the chevrons and close button survive the swap, so focus stays put on them
+    const a = document.activeElement, refocus = !a || a === document.body || body.contains(a);
+
+    const swap = () => {
+      const card = this.cards[i], h = this.hs[0];
+      gsap.set(this._card, { visibility: 'visible' }); gsap.set(card, { visibility: 'hidden' });
+      this._card = card; this._returnFocus = card.querySelector('[data-card-title]') || this._returnFocus;
+      window.scrollTo(0, h.st.start + Math.min(h.dist(), h.cardX(card)));
+      this.state = { sel: i, tab: 0 };
+      renderModal(this.projects[i], i, 0, this.toolbelt);
+      body.scrollTop = 0;
+      this._inkSel = null; this.updateInk(); updateTabFades(); this.labelNav();
+      if (refocus) title.focus({ preventScroll: true });
+      // Clear, then set on the next frame, so the same text is still announced if it repeats
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = `Project ${i + 1} of ${this.projects.length}: ${this.projects[i].name}`; });
+    };
+
+    if (reduce) { swap(); this._modalBusy = false; return; }
+    const D = 48;
+    gsap.timeline({ onComplete: () => { this._modalBusy = false; } })
+      .to([...parts(), inner], { x: -dir * D, opacity: 0, duration: 0.18, ease: 'power2.in' })
+      .add(swap)
+      .fromTo(parts(), { x: dir * D, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' })
+      .fromTo(inner, { x: dir * D, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }, '<0.05');
   }
 
   selectTab(k) {
@@ -136,7 +177,7 @@ export default class Portfolio {
     if (!this._modalOpen || this._modalBusy) return;
     this._modalBusy = true;
     const m = document.querySelector('[data-modal]'), media = m.querySelector('[data-modal-media]');
-    const body = m.querySelector('[data-modal-body]'), close = m.querySelector('[data-modal-close]');
+    const body = m.querySelector('[data-modal-body]'), close = [...m.querySelectorAll('[data-modal-close], [data-modal-prev], [data-modal-next]')];
     const bd = document.querySelector('[data-modal-backdrop]'), card = this._card;
     const r = card.getBoundingClientRect();
     window.removeEventListener('wheel', this._lock); window.removeEventListener('touchmove', this._lock);
@@ -148,7 +189,7 @@ export default class Portfolio {
         (this._inert || []).forEach(el => { el.inert = false; });
         if (this._returnFocus) this._returnFocus.focus({ preventScroll: true });
       } })
-      .to([body, close], { opacity: 0, duration: 0.2 }, 0)
+      .to([body, ...close], { opacity: 0, duration: 0.2 }, 0)
       .to(m, { left: r.left, top: r.top, width: r.width, height: r.height, duration: 0.65, ease: 'power3.inOut' }, 0.1)
       .to(media, { height: r.height, duration: 0.65, ease: 'power3.inOut' }, 0.1)
       .to(bd, { autoAlpha: 0, duration: 0.4 }, 0.35);
@@ -241,6 +282,33 @@ export default class Portfolio {
 
       const hs = this.hs = [makeHScroll($('[data-sec="1"]'), '[data-card]')];
       this.hST = hs[0].st; this.dist = hs[0].dist; this.cards = hs[0].items;
+
+      // Sideways scrolling: a horizontal trackpad swipe or a sideways touch swipe over a pinned scroller moves the
+      // page the same way the vertical wheel does, so the cards can be scrolled in either direction. It only takes
+      // over while the section is pinned (and always stops the browser's swipe-to-go-back there); everywhere else
+      // sideways gestures behave normally. The usual card snapping applies when the gesture ends.
+      hs.forEach(h => {
+        const pinned = () => window.scrollY >= h.st.start - 2 && window.scrollY <= h.st.end + 2;
+        const moveBy = d => window.scrollTo(0, Math.min(h.st.end, Math.max(h.st.start, window.scrollY + d)));
+        h.sec.addEventListener('wheel', e => {
+          if (this._modalOpen || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !pinned()) return;
+          e.preventDefault();
+          moveBy(e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX);
+        }, { passive: false });
+        let x = null, y = 0, axis = null;
+        h.sec.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; axis = null; }, { passive: true });
+        h.sec.addEventListener('touchmove', e => {
+          if (x === null || this._modalOpen || e.touches.length > 1) return;
+          const t = e.touches[0], dx = t.clientX - x, dy = t.clientY - y;
+          // Decide once per gesture whether it's sideways (ours) or vertical (the browser's)
+          if (!axis) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; axis = Math.abs(dx) > Math.abs(dy) && pinned() ? 'x' : 'y'; }
+          if (axis !== 'x') return;
+          e.preventDefault();
+          moveBy(-dx);
+          x = t.clientX; y = t.clientY;
+        }, { passive: false });
+        h.sec.addEventListener('touchend', () => { x = null; axis = null; }, { passive: true });
+      });
 
       gsap.set('[data-marker]', { scaleX: 0, rotation: -1, transformOrigin: 'left center' });
 

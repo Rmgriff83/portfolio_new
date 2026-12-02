@@ -58,7 +58,7 @@
     <div style="grid-area:desc;align-self:end;min-width:0;max-width:760px">
       <div data-hero-left="" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:stretch">
           <span aria-hidden="true" style="container-type:size;width:1.1em;font-size:clamp(60px,6vw,88px);display:flex;align-items:center;justify-content:center"><span data-wave="" style="font-size:78cqh;line-height:1">👋</span></span>
-          <p style="margin:0;font-size:18px;line-height:1.5;color:#4b5563;text-wrap:pretty"><span data-wave-inline="" aria-hidden="true" style="display:none">👋 </span>Hey, I'm Ross! I create exceptional digital experiences with a blend of technical expertise and creative vision, from the interface all the way down to the database.</p>
+          <p style="margin:0;font-size:18px;line-height:1.5;color:#4b5563;text-wrap:pretty"><span data-wave-inline="" aria-hidden="true" style="display:none">👋 </span>Hey, I'm Ross! I create exceptional digital experiences with a blend of technical expertise and creative vision — interface to database.</p>
         </div>
     </div>
     <div data-hero-right="" style="grid-area:btns;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px">
@@ -106,7 +106,7 @@
           <span style="position:relative">About Me <span aria-hidden="true">👋</span></span>
         </h2>
       </div>
-      <p data-reveal="" data-about-p="" style="margin:0;font-size:19px;line-height:1.55;color:#374151;max-width:560px;text-wrap:pretty">I'm a software engineer with a broad skill set and a strong drive to build things that make an impact. In fast-moving startup environments I've taken on enterprise-level projects that push both design and functionality. I'm currently a Full Stack Developer at Growth Dynamics in Eugene, Oregon.</p>
+      <p data-reveal="" data-about-p="" style="margin:0;font-size:19px;line-height:1.55;color:#374151;max-width:560px;text-wrap:pretty">I'm a software engineer with a broad skill set and a strong drive to build things that make an impact. In fast-moving startup environments I've taken on enterprise-level projects that push both design and functionality. Beyond the code, I'm also gaining experience in product development, marketing, DevOps and architecture. I'm currently a Full Stack Developer at Growth Dynamics in Eugene, Oregon.</p>
       <ul role="list" data-reveal="" data-about-stats="" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1.5px solid #1f2937;padding-top:20px;max-width:560px">
         <li style="display:flex;flex-direction:column;gap:6px"><span aria-hidden="true" style="font:800 clamp(32px,3.6vw,48px)/1 'Inter';letter-spacing:-.03em"><span data-count="10">0</span>+</span><span class="sr-only">10+</span><span style="font-size:14px;color:#4b5563;line-height:1.35">Vue.js frontends maintained</span></li>
         <li style="display:flex;flex-direction:column;gap:6px"><span aria-hidden="true" style="font:800 clamp(32px,3.6vw,48px)/1 'Inter';letter-spacing:-.03em"><span data-count="1">0</span>M+</span><span class="sr-only">1M+</span><span style="font-size:14px;color:#4b5563;line-height:1.35">API requests to Laravel backends I built</span></li>
@@ -173,12 +173,18 @@
     <!-- Shown instead of the image when the project has a video (render.js) -->
     <video data-modal-video="" muted loop playsinline preload="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
     <div style="position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(to top,rgba(17,24,39,.92) 0%,rgba(17,24,39,.6) 40%,rgba(17,24,39,0) 100%);pointer-events:none"></div>
-    <div style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px;padding:clamp(20px,2.6vw,36px)">
+    <div data-modal-head="" style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px;padding:clamp(20px,2.6vw,36px)">
       <div style="display:flex;align-items:baseline;gap:14px"><span data-modal-num="" aria-hidden="true" style="font:500 12px 'JetBrains Mono',monospace;color:#d1d5db"></span><h2 id="modal-title" data-modal-name="" tabindex="-1" style="margin:0;font:700 clamp(24px,3vw,44px)/1.1 'Inter';letter-spacing:-.02em;color:#ffffff"></h2></div>
       <p id="modal-desc" data-modal-desc="" style="margin:0;font-size:17px;line-height:1.5;color:#e5e7eb"></p>
     </div>
+    <!-- Previous / next project (labels name the destination, set in animations.js). Inside the dialog so they stay
+         reachable to screen readers under aria-modal; Tab order is previous, next, close. -->
+    <button type="button" data-modal-prev="" aria-label="Previous project" class="hv-close hv-nav" style="position:absolute;left:16px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1f2937;cursor:pointer;display:grid;place-items:center;opacity:0;box-shadow:0 0 0 1px rgba(17,24,39,.35),0 4px 14px rgba(17,24,39,.35)"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button type="button" data-modal-next="" aria-label="Next project" class="hv-close hv-nav" style="position:absolute;right:16px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1f2937;cursor:pointer;display:grid;place-items:center;opacity:0;box-shadow:0 0 0 1px rgba(17,24,39,.35),0 4px 14px rgba(17,24,39,.35)"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     <button data-modal-close="" aria-label="Close project details" class="hv-close" style="position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1f2937;font:500 22px/1 'Inter';cursor:pointer;display:grid;place-items:center;opacity:0"><span aria-hidden="true">×</span></button>
   </div>
+  <!-- Announces the project shown after previous / next -->
+  <p data-modal-status="" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   <div data-modal-body="" style="flex:1;min-height:0;overflow:auto;opacity:0">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:clamp(28px,4vw,56px);padding:clamp(24px,3.4vw,48px)">
       <div style="flex:2 1 420px;min-width:0;display:flex;flex-direction:column;gap:22px">
@@ -198,6 +204,8 @@
           <p data-modal-role="" style="margin:0;font-size:16px;font-weight:600"></p>
           <!-- Shown only when the project has a link (render.js) -->
           <a data-modal-link="" href="#" target="_blank" rel="noopener" class="hv-mail" style="display:none;align-self:flex-start;margin-top:4px;font-size:15px;font-weight:600;border-bottom:1.5px solid #1f2937;padding-bottom:1px">Visit project<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+          <!-- Extra links under "Visit project" (a project's moreLinks, rendered by render.js) -->
+          <div data-modal-extra="" style="display:none;flex-direction:column;align-items:flex-start;gap:10px"></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;border-top:1.5px solid #e5e7eb;padding-top:14px">
           <h3 id="modal-skills-title" style="margin:0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#6b7280">SKILLS &amp; TOOLS</h3>

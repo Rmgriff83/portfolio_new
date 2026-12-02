@@ -71,7 +71,7 @@ ul[role="list"]{margin:0;padding:0;list-style:none}
 
 /* Visible keyboard focus: brand blue on light backgrounds, teal on dark ones */
 :focus-visible{outline:2px solid #2563eb;outline-offset:3px}
-[data-card] a:focus-visible,[data-modal-close]:focus-visible{outline-color:#5eead4}
+[data-card] a:focus-visible,[data-modal-close]:focus-visible,[data-modal-prev]:focus-visible,[data-modal-next]:focus-visible{outline-color:#5eead4}
 /* Programmatic focus targets (skip link, section jumps, tab panel) don't need a ring */
 main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:none}
 
@@ -117,7 +117,7 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
   [data-modal-desc]{font-size:15px !important}
   [data-tab-panel] p{font-size:15px !important}
   [data-modal-role]{font-size:15px !important}
-  [data-modal-link]{font-size:14px !important}
+  [data-modal-link],[data-modal-extra] a{font-size:14px !important}
   [data-modal-tags] li{font-size:13px !important}
   /* Contact */
   [data-contact-lede]{font-size:16px !important}
@@ -129,3 +129,19 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
 [data-tabs-wrap]::before{left:-6px;background:linear-gradient(to left,rgba(255,255,255,0),#ffffff 85%)}
 [data-tabs-wrap]::after{right:-6px;background:linear-gradient(to right,rgba(255,255,255,0),#ffffff 85%)}
 [data-tabs-wrap].fade-l::before,[data-tabs-wrap].fade-r::after{opacity:1}
+
+/* Dialog previous / next chevrons: over the header image below desktop (the title block keeps clear of them, and
+   they tuck in closer on small phones); on desktop they float 15px outside the dialog's sides, vertically centered.
+   They stay inside the dialog's markup either way so screen readers can reach them under aria-modal: position:fixed
+   lets them escape the dialog's overflow clipping. The width math matches openProject() in animations.js. */
+@media (max-width:1023px){[data-modal-head]{padding-left:76px !important;padding-right:76px !important}}
+@media (min-width:1024px){
+  [data-modal-prev],[data-modal-next]{position:fixed !important;top:50% !important}
+  [data-modal-prev]{left:calc((100vw - min(100vw - 160px, 1120px)) / 2 - 59px) !important}
+  [data-modal-next]{right:auto !important;left:calc((100vw + min(100vw - 160px, 1120px)) / 2 + 15px) !important}
+}
+@media (prefers-reduced-motion: no-preference){.hv-nav{transition:transform .2s ease}.hv-nav:hover{transform:scale(1.08)}}
+@media (max-width:480px){
+  [data-modal-prev]{left:10px !important}[data-modal-next]{right:10px !important}
+  [data-modal-head]{padding-left:64px !important;padding-right:64px !important}
+}

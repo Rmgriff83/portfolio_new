@@ -31,7 +31,7 @@ const SLOT_ICON = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" s
 
 // Chip colors come from whichever toolbelt group lists the skill (the design's tag() helper)
 export const makeTag = toolbelt => label => {
-  const key = ({ WCAG: 'Accessibility', SEO: 'Google Analytics' })[label] || label;
+  const key = ({ WCAG: 'Accessibility', SEO: 'Google Analytics', 'Cloudflare Workers': 'Cloudflare', 'Claude API': 'Claude' })[label] || label;
   const g = toolbelt.find(t => t.items.some(it => it.toLowerCase() === key.toLowerCase())) || toolbelt[2];
   return { label, bg: g.chipBg, ink: g.chipInk };
 };
@@ -117,6 +117,13 @@ export function renderModal(p, i, tab, toolbelt) {
   const link = q('[data-modal-link]');
   link.style.display = p.link ? 'inline-block' : 'none';
   if (p.link) link.href = p.link; else link.removeAttribute('href');
+  // More links below it: pages on this site open in place, anything else in a new tab
+  const extra = q('[data-modal-extra]'), more = p.moreLinks || [];
+  extra.style.display = more.length ? 'flex' : 'none';
+  extra.innerHTML = more.map(l => {
+    const local = l.href.startsWith('/');
+    return `<a href="${esc(l.href)}"${local ? '' : ' target="_blank" rel="noopener"'} class="hv-mail" style="display:inline-block;font-size:15px;font-weight:600;border-bottom:1.5px solid #1f2937;padding-bottom:1px">${esc(l.text)}${local ? ' <span aria-hidden="true">→</span>' : '<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span>'}</a>`;
+  }).join('');
 
   const list = q('[data-tablist]'), panel = q('[data-tab-panel]');
   list.querySelectorAll('[data-tab]').forEach(b => b.remove());
