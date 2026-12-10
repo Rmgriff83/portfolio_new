@@ -1,13 +1,13 @@
-// Contact form endpoint: POST /api/contact (Cloudflare Pages Function).
+// Contact form endpoint: POST /api/contact (called from worker/index.js).
 //
 // Checks the message, verifies the visitor with Cloudflare Turnstile, then emails it through Resend with
 // reply-to set to the visitor, so answering it in your inbox goes straight to them.
 //
-// Settings (Pages project › Settings › Variables and Secrets; for local dev, .dev.vars, see .dev.vars.example):
+// Settings (secrets: Worker › Settings › Variables and Secrets; for local dev, .dev.vars, see .dev.vars.example):
 //   RESEND_API_KEY        secret   Resend API key
 //   TURNSTILE_SECRET_KEY  secret   secret key of the Turnstile widget whose site key is in src/config.js
 //   CONTACT_TO            secret   inbox the messages go to
-//   CONTACT_FROM          variable sender on a domain verified in Resend, e.g. Portfolio <contact@rossgriffus.com>
+//   CONTACT_FROM          var      sender on a domain verified in Resend (set in wrangler.jsonc)
 //   CONTACT_DRY_RUN       optional "1" skips sending (local testing) and logs the message instead
 
 const LIMITS = { name: 100, email: 200, org: 200, message: 5000 };
@@ -19,7 +19,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 const clean = v => (typeof v === 'string' ? v.trim() : '');
 
-export async function onRequestPost({ request, env }) {
+export async function handleContact(request, env) {
   let data;
   try { data = await request.json(); } catch { return json({ ok: false, error: 'Please fill in the form and try again.' }, 400); }
 
@@ -75,6 +75,3 @@ export async function onRequestPost({ request, env }) {
   }
   return json({ ok: true });
 }
-
-// Anything but POST
-export const onRequest = () => json({ ok: false }, 405);

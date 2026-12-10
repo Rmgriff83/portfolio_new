@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "dev:functions": "vite build && wrangler pages dev dist"
+    "dev:worker": "vite build && wrangler dev"
   },
   "dependencies": {
     "gsap": "3.13.0"
