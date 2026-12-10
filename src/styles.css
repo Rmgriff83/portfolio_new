@@ -1,35 +1,34 @@
 html{scroll-behavior:auto}
-body{margin:0;background:#f9fafb;color:#1f2937;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:#1f2937;text-decoration:none}
+body{margin:0;background:#ffffff;color:#111827;font-family:'Inter',system-ui,sans-serif;line-height:1.5;letter-spacing:-.011em;font-kerning:normal;font-feature-settings:"kern" 1,"calt" 1;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:#111827;text-decoration:none}
 a:hover{color:#2563eb}
-::selection{background:#5eead4}
+::selection{background:#e5e7eb}
 
 /* Hover states (the design's style-hover attributes). !important is needed to beat the inline styles. */
-.hv-ink:hover{color:#1f2937 !important}
+.hv-ink:hover{color:#111827 !important}
 .hv-li:hover{color:#0a66c2 !important}
 .hv-li-hero:hover{transform:scale(1.08) !important;color:#0a66c2 !important}
-.hv-outline:hover{background:#eff6ff !important;color:#1d4ed8 !important}
-.hv-primary:hover{background:#1d4ed8 !important;color:#ffffff !important}
+.hv-outline:hover{background:#f3f4f6 !important;color:#111827 !important}
+.hv-primary:hover{background:#374151 !important;color:#ffffff !important}
 .hv-mail:hover{color:#2563eb !important;border-color:#2563eb !important}
-.hv-card-title:hover{color:#5eead4 !important}
+.hv-card-title:hover{color:#d1d5db !important}
 .hv-close:hover{background:#ffffff !important}
-.hv-tab:hover{color:#1f2937 !important}
+.hv-tab:hover{color:#111827 !important}
 
 /* Empty project image, same look as the design's <image-slot> placeholder */
-.slot-empty{position:absolute;inset:0;overflow:hidden;background:rgba(127,127,127,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;box-sizing:border-box;font:13px/1.3 system-ui,-apple-system,sans-serif;color:#1f2937;user-select:none}
+.slot-empty{position:absolute;inset:0;overflow:hidden;background:rgba(127,127,127,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;box-sizing:border-box;font:13px/1.3 system-ui,-apple-system,sans-serif;color:#111827;user-select:none}
 .slot-empty svg{opacity:.45}
 .slot-empty .cap{max-width:90%;font-weight:500;letter-spacing:.01em;opacity:.75}
 .slot-empty .ring{position:absolute;inset:0;pointer-events:none;border:1.5px dashed currentColor;opacity:.35}
 
 .nowrap{white-space:nowrap}
 
-/* The wave emoji sizes itself to the paragraph's height; cap it so a tall, wrapped paragraph can't blow it up */
-[data-wave]{font-size:min(78cqh,.9em) !important}
 
 /* Phone fixes. Kept here (not in the markup) so the page stays identical to the design at desktop sizes. */
 @media (max-width:640px){
   /* Hero: breathing room between the logo row and the name once content outgrows the screen */
   #intro{gap:28px}
+  [data-hero-screen]{gap:28px}
   /* Projects: size cards to fit between the left and right gutters */
   [data-card]{width:calc(100vw - clamp(20px,5vw,72px) - clamp(20px,5vw,72px)) !important}
   /* Narrow cards: keep long titles to fewer lines and the empty-image placeholder clear of the text */
@@ -37,21 +36,49 @@ a:hover{color:#2563eb}
   [data-card] .slot-empty{justify-content:flex-start;padding-top:22%}
 }
 
-/* About, phone (<500px, matches aboutBp() 'phone'): heading full width, then a full-width headshot with the
-   intro paragraph laid over its bottom on the project cards' gradient, then stats and jobs.
-   The text column's children join the About grid so they can be placed around the photo. */
-@media (max-width:499px){
-  [data-about-grid]{grid-template-areas:"head" "photo" "stats" "jobs";align-items:start !important}
-  [data-about-text]{display:contents !important}
-  [data-about-head]{grid-area:head;margin-bottom:20px}
-  [data-about-photo]{grid-area:photo}
-  [data-about-photo] img{aspect-ratio:3/4 !important}
-  /* The gradient rides on the paragraph itself so every line has contrast however long the copy gets */
-  [data-about-p]{grid-area:photo;align-self:end;position:relative;z-index:1;padding:96px 20px 20px;border-radius:0 0 4px 4px;color:#e5e7eb !important;background:linear-gradient(to bottom,rgba(17,24,39,0) 0,rgba(17,24,39,.08) 24px,rgba(17,24,39,.3) 56px,rgba(17,24,39,.68) 96px,rgba(17,24,39,.92) 100%)}
-  [data-about-stats]{grid-area:stats;margin-top:24px}
-  [data-about-jobs]{grid-area:jobs;margin-top:16px}
-}
 
+/* Hero, phone (<500px, matches bp() 'phone'): the intro sits above the photo, and the facts lie over the photo's
+   bottom edge on a fade to white. The text column's children join the hero grid so they can be placed this way. */
+@media (max-width:499px){
+  [data-hero-text]{display:contents !important}
+  [data-hero-intro]{grid-area:intro}
+  [data-hero-facts]{grid-area:photo;align-self:end;position:relative;z-index:1;border-top:0 !important;padding:88px 16px 16px !important;background:linear-gradient(to bottom,rgba(255,255,255,0) 0,rgba(255,255,255,.7) 40%,rgba(255,255,255,.94) 70%,#ffffff 100%)}
+}
+/* Hero highlights: below desktop the cards become a plain vertical list, like the facts in the hero: the big word on
+   the left, the secondary title and description beside it, the arrow at the right, thin rules between rows. */
+@media (max-width:900px){
+  [data-highlights]{display:flex !important;flex-direction:column;gap:0 !important;margin-top:72px !important}
+  [data-highlights] > li{width:100%}
+  [data-highlights] > li:last-child .hl-card{border-bottom:1px solid #e5e7eb !important}
+  [data-highlights] .hl-card{display:grid !important;grid-template-columns:minmax(0,10em) minmax(0,1fr);grid-template-areas:"big sub" "big txt";column-gap:24px !important;row-gap:4px !important;align-items:baseline !important;text-align:left !important;
+    padding:18px 0 !important;background:none !important;border:0 !important;border-top:1px solid #e5e7eb !important;box-shadow:none !important}
+  [data-highlights] .hl-big{grid-area:big;font-size:24px !important}
+  [data-highlights] .hl-sub{grid-area:sub;margin-top:0 !important}
+  [data-highlights] .hl-txt{grid-area:txt;margin-top:0 !important;max-width:none !important;font-size:14px !important}
+}
+/* Phones: the big word sits above its secondary title and description */
+@media (max-width:499px){
+  [data-highlights]{margin-top:56px !important}
+  [data-highlights] .hl-card{grid-template-columns:minmax(0,1fr);grid-template-areas:"big" "sub" "txt";padding:16px 0 !important}
+  [data-highlights] .hl-big{font-size:22px !important;margin-bottom:4px}
+}
+/* Phones: no 01 / 07 SCROLL counter beside the Recent Projects title */
+@media (max-width:640px){[data-pcount]{display:none !important}}
+/* Project filters: segmented buttons under the Recent Projects title */
+.hv-filter[aria-pressed="false"]:hover{background:#f3f4f6 !important}
+@media (max-width:499px){
+  [data-filters] button{padding:8px 10px !important;font-size:13px !important}
+  [data-filters] .f-count{display:none}
+}
+/* Contact form */
+.c-field:focus{outline:none;border-color:#111827 !important;box-shadow:0 0 0 1px #111827}
+.c-field::placeholder{color:#9ca3af}
+@media (max-width:900px){
+  [data-contact-grid]{grid-template-columns:minmax(0,1fr) !important;align-items:start !important}
+}
+@media (max-width:499px){
+  [data-contact-pair]{grid-template-columns:minmax(0,1fr) !important}
+}
 /* Keep contact content above its dot-grid canvas (the hero does this with inline position:relative) */
 #contact > :not(canvas){position:relative}
 
@@ -61,7 +88,7 @@ a:hover{color:#2563eb}
 .sr-only{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Skip link: off screen until focused */
-.skip-link{position:fixed;left:12px;top:-100px;z-index:100;background:#1f2937;color:#ffffff;padding:10px 16px;border-radius:8px;font-size:15px;font-weight:600}
+.skip-link{position:fixed;left:12px;top:-100px;z-index:100;background:#111827;color:#ffffff;padding:10px 16px;border-radius:0;font-size:15px;font-weight:600}
 .skip-link:focus{top:12px;color:#ffffff}
 
 /* Lists used for chips, stats and jobs keep their original look */
@@ -71,7 +98,7 @@ ul[role="list"]{margin:0;padding:0;list-style:none}
 
 /* Visible keyboard focus: brand blue on light backgrounds, teal on dark ones */
 :focus-visible{outline:2px solid #2563eb;outline-offset:3px}
-[data-card] a:focus-visible,[data-modal-close]:focus-visible,[data-modal-prev]:focus-visible,[data-modal-next]:focus-visible{outline-color:#5eead4}
+[data-card] a:focus-visible,[data-modal-close]:focus-visible,[data-modal-prev]:focus-visible,[data-modal-next]:focus-visible{outline-color:#ffffff}
 /* Programmatic focus targets (skip link, section jumps, tab panel) don't need a ring */
 main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:none}
 
@@ -82,18 +109,15 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
   #toolbelt [data-chip]{font-size:13px !important;padding:5px 11px !important}
 }
 
-/* About: the text comes first in the page order (heading before photo for screen readers);
-   the photo still shows first. The phone layout places both with grid areas instead. */
-[data-about-photo]{order:-1}
 /* The dialog title takes focus when the popup opens; only show a ring for keyboard focus */
 #modal-title:focus:not(:focus-visible){outline:none}
-#modal-title:focus-visible{outline-color:#5eead4}
+#modal-title:focus-visible{outline-color:#ffffff}
 
 /* Top bar: the active section's link gets a highlighter swipe like the section titles' markers */
 [data-topbar] nav a{position:relative;isolation:isolate}
-[data-topbar] nav a::before{content:"";position:absolute;left:-.12em;right:-.12em;bottom:.05em;height:.5em;background:#5eead4;border-radius:2px;z-index:-1;transform:scaleX(0) rotate(-1deg);transform-origin:left center;transition:transform .55s cubic-bezier(.65,0,.35,1)}
-[data-topbar] nav a.is-active::before{transform:scaleX(1) rotate(-1deg)}
-[data-topbar] nav a.is-active:not(:hover){color:#1f2937}
+[data-topbar] nav a::before{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1.5px;background:#111827;border-radius:0;z-index:-1;transform:scaleX(0);transform-origin:left center;transition:transform .55s cubic-bezier(.65,0,.35,1)}
+[data-topbar] nav a.is-active::before{transform:scaleX(1)}
+[data-topbar] nav a.is-active:not(:hover){color:#111827}
 @media (prefers-reduced-motion:reduce){
   [data-topbar] nav a::before{transition:none}
 }
@@ -104,11 +128,10 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
 
 /* Phones: tighter text */
 @media (max-width:640px){
-  /* Hero: the big wave beside the description gives way to a small inline one before "Hey" */
-  div[data-hero-left]{grid-template-columns:minmax(0,1fr) !important}
-  div[data-hero-left] > [aria-hidden]{display:none !important}
-  [data-wave-inline]{display:inline !important}
-  div[data-hero-left] > p{font-size:16px !important}
+  /* Hero intro text */
+  div[data-hero-intro] > p{font-size:18px !important;line-height:1.35 !important}
+  div[data-hero-intro]{margin-top:32px}
+  [data-hero-facts]{gap:2px 20px !important}
   /* Project cards (title size is set with the card width rules above) */
   [data-card] p{font-size:15px !important}
   [data-card] ul li{font-size:13px !important;padding:4px 10px !important}
@@ -145,3 +168,16 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
   [data-modal-prev]{left:10px !important}[data-modal-next]{right:10px !important}
   [data-modal-head]{padding-left:64px !important;padding-right:64px !important}
 }
+
+/* ---- Contact form (site additions; not in the design file) ---- */
+/* Spam trap field: off screen for people, still in the markup for bots */
+.hp{position:absolute !important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+/* Turnstile and the error line take no space until they have something to show */
+[data-turnstile]:empty,[data-contact-error]:empty{display:none}
+/* Thank-you panel: a flex column once shown (the hidden attribute keeps it out until then) */
+[data-contact-sent]:not([hidden]){display:flex}
+/* The form's inline display:flex would otherwise beat the hidden attribute */
+[data-contact-form][hidden]{display:none !important}
+[data-contact-sent]:focus{outline:none}
+/* Submit button while the message is on its way */
+[data-contact-submit][aria-disabled="true"]{opacity:.6;cursor:progress !important}

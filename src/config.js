@@ -1,11 +1,8 @@
-// Site-wide switches. These were the design's editable props (Claude Design "tweaks").
+// Site-wide switches. `snap` was one of the design's editable props (Claude Design "tweaks").
 export default {
-  // Hero photo treatment: 'None' | 'Brand duotone' | 'Soft muted' | 'Black & white' | 'B&W high contrast' | 'Muted' | 'Warm film'
-  heroFilter: 'None',
-  // GSAP snapping to section starts and to each project card
+  // GSAP snapping to each project card while the Projects section is pinned
   snap: true,
-  // Animated dot grid behind the hero
-  ambientGrid: true,
-  // Rail stop labels, one per [data-sec] section, in order
-  labels: ['Intro', 'Projects', 'About', 'Toolbelt', 'Contact']
+  // Cloudflare Turnstile site key for the contact form's spam check. Site keys are public, so it lives here; the
+  // matching secret key is the TURNSTILE_SECRET_KEY Pages secret (see README).
+  turnstileSiteKey: '0x4AAAAAAGp62smEREnzb7rE'
 };

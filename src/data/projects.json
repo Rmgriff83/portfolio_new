@@ -1,6 +1,7 @@
 [
   {
     "id": "hoop-shoot-league",
+    "cat": "mobile",
     "name": "Hoop Shoot League",
     "desc": "3D flick basketball game for iOS, built in Godot (in progress)",
     "image": "/assets/projects/hoop-shoot-league-poster.jpg",
@@ -82,6 +83,7 @@
   },
   {
     "id": "concierge-chat",
+    "cat": "saas",
     "name": "Concierge Chat",
     "desc": "Installable AI chat widget for any website (in progress)",
     "image": "/assets/projects/concierge-chat.jpg",
@@ -146,6 +148,7 @@
   },
   {
     "id": "bball-sim",
+    "cat": "mobile",
     "name": "Bball Sim",
     "desc": "Basketball sim game on iOS, Google Play and the web",
     "image": "/assets/projects/bball-sim.jpg",
@@ -221,6 +224,7 @@
   },
   {
     "id": "weblinguist",
+    "cat": "saas",
     "name": "WebLinguist",
     "desc": "Installable website translation widget built for SEO",
     "image": "/assets/projects/weblinguist.jpg",
@@ -295,6 +299,7 @@
   },
   {
     "id": "sunriver-vip",
+    "cat": "wp",
     "name": "Sunriver VIP",
     "desc": "Luxury vacation rental site with direct booking",
     "image": "/assets/projects/sunriver-vip.jpg",
@@ -348,6 +353,7 @@
   },
   {
     "id": "max-access",
+    "cat": "saas",
     "name": "Max Access / Ability",
     "desc": "Digital accessibility platform, overlay widget and scanning portal",
     "image": "/assets/projects/max-access.jpg",
@@ -417,6 +423,7 @@
   },
   {
     "id": "specht-properties",
+    "cat": "wp",
     "name": "Specht Properties",
     "desc": "Full WordPress site build in Elementor",
     "image": "/assets/projects/specht-properties.jpg",

@@ -4,14 +4,16 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import config from './config.js';
-import { renderModal, renderTab, applyLayout, layoutKey, updateTabFades, revealTab } from './render.js';
+import { renderModal, renderTab, renderFilters, showCards, visibleIdx, applyLayout, layoutKey, updateTabFades, revealTab } from './render.js';
+
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default class Portfolio {
   constructor(projects, toolbelt) {
     this.projects = projects;
     this.toolbelt = toolbelt;
     this.props = config;
-    this.state = { sel: 0, tab: 0 };
+    this.state = { sel: 0, tab: 0, cat: 'all' };
   }
 
   bind() {
@@ -21,6 +23,8 @@ export default class Portfolio {
       if (op) { e.preventDefault(); return this.switchProject(op.dataset.openProject); }
       if (t.closest('[data-modal-prev]')) return this.stepProject(-1);
       if (t.closest('[data-modal-next]')) return this.stepProject(1);
+      const f = t.closest('[data-filter]');
+      if (f) return this.setCat(f.dataset.filter);
       const go = t.closest('[data-go]');
       if (go) return this.go(+go.dataset.go, e);
       const tab = t.closest('[data-tab]');
@@ -36,8 +40,8 @@ export default class Portfolio {
       // Card titles that open the dialog are role="button" links: Space should activate them like a button
       if (e.key === ' ' && t.matches('[data-card-title][role="button"]')) { e.preventDefault(); t.click(); return; }
       // Tabs: arrow keys / Home / End move between tabs (ARIA tabs pattern, automatic activation)
-      if (t.matches('[data-tab]')) {
-        const tabs = [...document.querySelectorAll('[data-tab]')], k = tabs.indexOf(t), n = tabs.length;
+      if (t.matches('button[data-tab]')) {
+        const tabs = [...document.querySelectorAll('button[data-tab]')], k = tabs.indexOf(t), n = tabs.length;
         const next = { ArrowRight: (k + 1) % n, ArrowLeft: (k - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
         if (next === undefined) return;
         e.preventDefault();
@@ -47,12 +51,16 @@ export default class Portfolio {
     });
   }
 
+  // Projects the current filter shows, and a project's 1-based position among them
+  vis() { return visibleIdx(this.projects, this.state.cat); }
+  num(i) { const k = this.vis().indexOf(i); return (k < 0 ? i : k) + 1; }
+
   openProject(i, card, e) {
     if (e) e.preventDefault();
     if (this._modalBusy || this._modalOpen) return;
     this._modalBusy = true;
-    this.state = { sel: i, tab: 0 };
-    renderModal(this.projects[i], i, 0, this.toolbelt);
+    this.state = { ...this.state, sel: i, tab: 0 };
+    renderModal(this.projects[i], this.num(i), 0, this.toolbelt);
     this.updateInk(); this.labelNav();
     const m = document.querySelector('[data-modal]'), media = m.querySelector('[data-modal-media]');
     const body = m.querySelector('[data-modal-body]'), close = [...m.querySelectorAll('[data-modal-close], [data-modal-prev], [data-modal-next]')];
@@ -94,26 +102,52 @@ export default class Portfolio {
       .add(() => { this._inkSel = null; this.updateInk(); updateTabFades(); }, 0.55)
       .to([body, ...close], { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.55);
     // Reduced motion: no morph, the dialog simply appears
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) tl.progress(1);
+    if (reduceMotion()) tl.progress(1);
   }
 
-  // A link inside one project's details that opens another project (direction follows the project order)
+  // Project filter: shows only the cards in one category ('all' shows every project)
+  setCat(id) {
+    if (this.state.cat === id || this._modalOpen) return;
+    const refocus = document.activeElement && document.activeElement.matches('[data-filter]');
+    this.applyCat(id);
+    // The buttons were re-rendered: keep keyboard focus on the one just pressed
+    if (refocus) document.querySelector(`[data-filter="${id}"]`).focus({ preventScroll: true });
+    if (!this.hST) return;
+    // Back to the first card of the filtered set
+    if (window.scrollY > this.hST.start) window.scrollTo(0, this.hST.start);
+    const shown = this.cards.filter(c => c.style.display !== 'none');
+    if (!reduceMotion()) gsap.fromTo(shown, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.06, overwrite: 'auto' });
+  }
+
+  applyCat(id) {
+    this.state = { ...this.state, cat: id };
+    renderFilters(this.projects, id);
+    showCards(this.projects, id);
+    // The scroller's length and snap points depend on which cards are showing
+    if (this.hST) ScrollTrigger.refresh();
+  }
+
+  // A link inside one project's details that opens another project (shows every project first if the filter
+  // hides it). Direction follows the project order.
   switchProject(id) {
     const i = this.projects.findIndex(p => p.id === id);
-    if (i >= 0) this.goToProject(i, { dir: i > this.state.sel ? 1 : -1 });
+    if (i < 0) return;
+    if (!this.vis().includes(i)) this.applyCat('all');
+    this.goToProject(i, { dir: i > this.state.sel ? 1 : -1 });
   }
 
-  // Previous / next with wrap-around (chevrons and the arrow keys)
+  // Previous / next with wrap-around, within the projects the filter shows (chevrons and the arrow keys)
   stepProject(dir) {
-    const n = this.projects.length;
-    this.goToProject((this.state.sel + dir + n) % n, { dir });
+    const vis = this.vis(), n = vis.length, k = vis.indexOf(this.state.sel);
+    if (n < 2) return;
+    this.goToProject(vis[((k < 0 ? 0 : k) + dir + n) % n], { dir });
   }
 
   // The chevrons are named for where they go, e.g. "Next project: Bball Sim"
   labelNav() {
-    const n = this.projects.length, i = this.state.sel, m = document.querySelector('[data-modal]');
-    m.querySelector('[data-modal-prev]').setAttribute('aria-label', 'Previous project: ' + this.projects[(i - 1 + n) % n].name);
-    m.querySelector('[data-modal-next]').setAttribute('aria-label', 'Next project: ' + this.projects[(i + 1) % n].name);
+    const vis = this.vis(), n = vis.length, k = Math.max(0, vis.indexOf(this.state.sel)), m = document.querySelector('[data-modal]');
+    m.querySelector('[data-modal-prev]').setAttribute('aria-label', 'Previous project: ' + this.projects[vis[(k - 1 + n) % n]].name);
+    m.querySelector('[data-modal-next]').setAttribute('aria-label', 'Next project: ' + this.projects[vis[(k + 1) % n]].name);
   }
 
   // Swap the open dialog to another project in place: the old content slides out one way and the new content
@@ -125,7 +159,7 @@ export default class Portfolio {
     const title = m.querySelector('#modal-title'), status = m.querySelector('[data-modal-status]');
     const parts = () => [m.querySelector('[data-modal-img]'), m.querySelector('[data-modal-video]'), m.querySelector('[data-modal-head]')];
     const inner = body.firstElementChild;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduceMotion();
     // Focus that lives inside content about to be replaced (or already lost) moves to the new title afterwards;
     // the chevrons and close button survive the swap, so focus stays put on them
     const a = document.activeElement, refocus = !a || a === document.body || body.contains(a);
@@ -135,14 +169,14 @@ export default class Portfolio {
       gsap.set(this._card, { visibility: 'visible' }); gsap.set(card, { visibility: 'hidden' });
       this._card = card; this._returnFocus = card.querySelector('[data-card-title]') || this._returnFocus;
       window.scrollTo(0, h.st.start + Math.min(h.dist(), h.cardX(card)));
-      this.state = { sel: i, tab: 0 };
-      renderModal(this.projects[i], i, 0, this.toolbelt);
+      this.state = { ...this.state, sel: i, tab: 0 };
+      renderModal(this.projects[i], this.num(i), 0, this.toolbelt);
       body.scrollTop = 0;
       this._inkSel = null; this.updateInk(); updateTabFades(); this.labelNav();
       if (refocus) title.focus({ preventScroll: true });
       // Clear, then set on the next frame, so the same text is still announced if it repeats
       status.textContent = '';
-      requestAnimationFrame(() => { status.textContent = `Project ${i + 1} of ${this.projects.length}: ${this.projects[i].name}`; });
+      requestAnimationFrame(() => { status.textContent = `Project ${this.num(i)} of ${this.vis().length}: ${this.projects[i].name}`; });
     };
 
     if (reduce) { swap(); this._modalBusy = false; return; }
@@ -160,7 +194,7 @@ export default class Portfolio {
     renderTab(this.projects[this.state.sel], k);
     this.updateInk();
     const panel = document.querySelector('[data-tab-panel]');
-    if (panel && !matchMedia('(prefers-reduced-motion: reduce)').matches) gsap.fromTo(panel, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
+    if (panel && !reduceMotion()) gsap.fromTo(panel, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
   }
 
   // Was componentDidUpdate in the design: slides the tab underline to the active tab
@@ -193,7 +227,7 @@ export default class Portfolio {
       .to(m, { left: r.left, top: r.top, width: r.width, height: r.height, duration: 0.65, ease: 'power3.inOut' }, 0.1)
       .to(media, { height: r.height, duration: 0.65, ease: 'power3.inOut' }, 0.1)
       .to(bd, { autoAlpha: 0, duration: 0.4 }, 0.35);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) tl.progress(1);
+    if (reduceMotion()) tl.progress(1);
   }
 
   go(i, e) {
@@ -201,14 +235,85 @@ export default class Portfolio {
     const p = this.pos && this.pos[i];
     const sec = document.querySelector('[data-sec="' + i + '"]');
     const top = p ? p.start : sec ? sec.offsetTop : 0;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollTo({ top, behavior: reduceMotion() ? 'auto' : 'smooth' });
     // Keyboard and screen reader users land in the section they picked
     if (sec) { if (!sec.hasAttribute('tabindex')) sec.setAttribute('tabindex', '-1'); sec.focus({ preventScroll: true }); }
   }
 
+  // Contact form: posts to the Pages Function (functions/api/contact.js), with a Cloudflare Turnstile check
+  initContact() {
+    const form = document.querySelector('[data-contact-form]');
+    if (!form) return;
+    const sent = document.querySelector('[data-contact-sent]'), err = form.querySelector('[data-contact-error]');
+    const btn = form.querySelector('[data-contact-submit]'), label = btn.innerHTML, box = form.querySelector('[data-turnstile]');
+    let widget = null, loading = null;
+
+    // Turnstile's script only loads once the form is close to the screen (or someone starts typing)
+    const loadTurnstile = () => loading || (loading = new Promise((resolve, reject) => {
+      if (window.turnstile) return resolve(window.turnstile);
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true; s.onload = () => resolve(window.turnstile); s.onerror = reject;
+      document.head.appendChild(s);
+    }).then(ts => {
+      // 'interaction-only': invisible unless Cloudflare needs the visitor to click a checkbox
+      widget = ts.render(box, { sitekey: this.props.turnstileSiteKey, appearance: 'interaction-only', theme: 'light', size: 'flexible' });
+      return ts;
+    }));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); loadTurnstile().catch(() => {}); } }, { rootMargin: '600px 0px' });
+      io.observe(form);
+    }
+    form.addEventListener('focusin', () => loadTurnstile().catch(() => {}), { once: true });
+
+    const busy = on => {
+      btn.setAttribute('aria-disabled', String(on));
+      btn.innerHTML = on ? 'Sending…' : label;
+    };
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (btn.getAttribute('aria-disabled') === 'true') return;
+      err.textContent = '';
+      const fd = new FormData(form);
+      busy(true);
+      try {
+        const ts = await loadTurnstile().catch(() => null);
+        const token = ts && widget !== null ? ts.getResponse(widget) : '';
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: fd.get('name'), email: fd.get('email'), org: fd.get('org'), message: fd.get('message'),
+            website: fd.get('website'), token
+          })
+        });
+        const out = await res.json().catch(() => ({}));
+        // The function's own error messages are written for visitors; anything else gets the generic one below
+        if (!res.ok || !out.ok) throw Object.assign(new Error(out.error || ''), { friendly: !!out.error });
+        // Thank-you panel in place of the form, with focus on it so screen readers read it out
+        sent.querySelector('[data-sent-name]').textContent = String(fd.get('name') || '').trim().split(/\s+/)[0] || 'there';
+        sent.querySelector('[data-sent-email]').textContent = String(fd.get('email') || '') || 'your email';
+        form.hidden = true; sent.hidden = false;
+        sent.focus({ preventScroll: true });
+        form.reset();
+      } catch (ex) {
+        err.textContent = (ex.friendly && ex.message) || "Sorry, your message didn't go through. Please try again in a moment.";
+      } finally {
+        busy(false);
+        if (window.turnstile && widget !== null) window.turnstile.reset(widget);
+      }
+    });
+
+    sent.querySelector('[data-contact-reset]').addEventListener('click', () => {
+      sent.hidden = true; form.hidden = false;
+      form.querySelector('#c-name').focus();
+    });
+  }
+
   mount() {
     this.bind();
+    this.initContact();
     // Tab row: keep the edge fades in step with its scroll position, and let a vertical mouse wheel scroll it
     // sideways while it still has room to move (at either end the wheel scrolls the dialog as usual)
     const tabList = document.querySelector('[data-tablist]');
@@ -220,7 +325,7 @@ export default class Portfolio {
       e.preventDefault(); tabList.scrollLeft += e.deltaY;
     }, { passive: false });
     window.addEventListener('resize', updateTabFades);
-    // Re-lay out the hero/About when crossing a breakpoint, then let ScrollTrigger re-measure
+    // Re-lay out the hero when crossing a breakpoint, then let ScrollTrigger re-measure
     this._bp = layoutKey();
     this._onResize = () => { if (layoutKey() !== this._bp) { this._bp = applyLayout(); ScrollTrigger.refresh(); } };
     window.addEventListener('resize', this._onResize);
@@ -230,22 +335,22 @@ export default class Portfolio {
   init() {
     gsap.registerPlugin(ScrollTrigger, SplitText);
     ScrollTrigger.config({ ignoreMobileResize: true });
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduceMotion();
     const $ = (s, r = document) => r.querySelector(s);
     const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
     this.ctx = gsap.context(() => {
       // Horizontal scroller: pins a section and slides its track sideways while the page scrolls,
-      // with the 01 / 0N counter.
-      // Used by Projects (cards) and Toolbelt (panels); everything is scoped to its own section.
+      // with the 01 / 0N counter. Cards the filter hides (display:none) are left out of the counter and snapping.
       const makeHScroll = (sec, itemSel) => {
         const track = $('[data-track]', sec), clip = $('[data-clip]', sec);
-        const items = $$(itemSel, track);
+        const all = $$(itemSel, track);
+        const items = () => all.filter(c => c.style.display !== 'none');
         const hcount = $('[data-hcount]', sec);
         const dist = () => Math.max(0, track.scrollWidth - clip.clientWidth);
         const pad = () => parseFloat(getComputedStyle(track).paddingLeft) || 0;
         const cardX = c => c.offsetLeft - pad();
-        const h = { sec, items, dist, cardX };
+        const h = { sec, items: all, dist, cardX };
 
         h.tween = gsap.to(track, {
           x: () => -dist(), ease: 'none',
@@ -253,8 +358,8 @@ export default class Portfolio {
             // Counter shows whichever item is closest to its resting position
             const pr = this.progress();
             const d = dist(), x = pr * d, off = c => Math.min(d, cardX(c));
-            let best = 0;
-            items.forEach((c, k) => { if (Math.abs(off(c) - x) < Math.abs(off(items[best]) - x)) best = k; });
+            const list = items(); let best = 0;
+            list.forEach((c, k) => { if (Math.abs(off(c) - x) < Math.abs(off(list[best]) - x)) best = k; });
             hcount.textContent = String(best + 1).padStart(2, '0');
           },
           scrollTrigger: {
@@ -263,7 +368,7 @@ export default class Portfolio {
         });
         h.st = h.tween.scrollTrigger;
 
-        if (!reduce) items.forEach(c => gsap.from(c, {
+        if (!reduce) all.forEach(c => gsap.from(c, {
           y: 40, opacity: 0.25, duration: 0.7, ease: 'power3.out',
           scrollTrigger: { containerAnimation: h.tween, trigger: c, start: 'left 92%', toggleActions: 'play none none reverse' }
         }));
@@ -276,7 +381,7 @@ export default class Portfolio {
           if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
         });
         // Where each item snaps into place
-        h.snapPoints = () => { const d = dist(); return d > 0 ? items.map(c => h.st.start + Math.min(d, cardX(c))) : []; };
+        h.snapPoints = () => { const d = dist(); return d > 0 ? items().map(c => h.st.start + Math.min(d, cardX(c))) : []; };
         return h;
       };
 
@@ -310,16 +415,15 @@ export default class Portfolio {
         h.sec.addEventListener('touchend', () => { x = null; axis = null; }, { passive: true });
       });
 
-      gsap.set('[data-marker]', { scaleX: 0, rotation: -1, transformOrigin: 'left center' });
+      gsap.set('[data-marker]', { scaleX: 0, transformOrigin: 'left center' });
 
-      // Hero intro: name + description slide in from the left edge, photo and buttons from the right
+      // Hero intro: the intro line and facts slide in from the left edge, the photo from the right
       if (!reduce) {
         const clip = $('[data-hero-clip]');
-        // Clip during the intro so the photo and buttons sliding in from the right don't widen the page.
-        // The name's letters rise above its tight line box (Bebas Neue at line-height .76) and the clip stops at the
-        // box edge, so grow the box vertically for the intro (padding offset by an equal negative margin, so nothing
-        // moves) to keep the tops of the letters from being cut off while it slides in.
-        const bleed = Math.ceil(parseFloat(getComputedStyle($('#intro-title')).fontSize) * 0.2) + 'px';
+        // Clip during the intro so the photo sliding in from the right doesn't widen the page. The clip is grown
+        // vertically for the intro (padding offset by an equal negative margin, so nothing moves) so the tops and
+        // tails of the letters aren't cut off while they slide in.
+        const bleed = Math.ceil(parseFloat(getComputedStyle($('[data-hero-intro] p')).fontSize) * 0.2) + 'px';
         const introStyle = { overflow: 'hidden', paddingTop: bleed, marginTop: '-' + bleed, paddingBottom: bleed, marginBottom: '-' + bleed };
         Object.assign(clip.style, introStyle);
         const cr = clip.getBoundingClientRect();
@@ -343,7 +447,7 @@ export default class Portfolio {
         const h = i === 1 ? hs[0] : null;
         this.pos[i] = h ? h.st : ScrollTrigger.create({ trigger: sec, start: 'top top' });
         const tl = gsap.timeline({ paused: true }), marker = $('[data-marker]', sec);
-        // Not every section has a marker (Toolbelt has no visible title)
+        // Not every section has a marker (the toolbelt's title doesn't)
         if (marker) tl.to(marker, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' }, i === 0 && !reduce ? 1.0 : 0.15);
         ScrollTrigger.create({
           trigger: sec, start: 'top 55%', end: h ? () => '+=' + (innerHeight * 1.1 + h.dist()) : 'bottom 45%',
@@ -357,18 +461,16 @@ export default class Portfolio {
         });
       });
 
+      // Highlights under the hero: same fade-up reveal as the section text, when they scroll into view
+      if (!reduce) gsap.from('[data-hl]', {
+        y: 28, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07,
+        scrollTrigger: { trigger: '[data-highlights]', start: 'top 85%', once: true }
+      });
+
       // Toolbelt chips
       if (!reduce) gsap.from('[data-chip]', {
         scale: 0.6, opacity: 0, duration: 0.4, ease: 'back.out(2)', stagger: 0.015,
-        scrollTrigger: { trigger: '[data-sec="3"]', start: 'top 60%', once: true }
-      });
-
-      // Counters
-      $$('[data-count]').forEach(el => {
-        const o = { v: 0 }, to = +el.dataset.count;
-        gsap.to(o, { v: to, duration: 1.4, ease: 'power2.out',
-          onUpdate: () => (el.textContent = Math.round(o.v)),
-          scrollTrigger: { trigger: '[data-sec="2"]', start: 'top 55%', once: true } });
+        scrollTrigger: { trigger: '[data-sec="2"]', start: 'top 60%', once: true }
       });
 
       // Top bar slides in once the hero is left behind
@@ -384,24 +486,13 @@ export default class Portfolio {
       topbar.addEventListener('focusin', showBar);
       topbar.addEventListener('focusout', e => { if (!barShown && !topbar.contains(e.relatedTarget)) hideBar(); });
 
-      // Resume pulse when the dot lands on contact
-      ScrollTrigger.create({ trigger: '[data-sec="4"]', start: 'top 40%', onEnter: () =>
-        gsap.fromTo('[data-resume]', { boxShadow: '0 0 0 0 rgba(37,99,235,.55)' }, { boxShadow: '0 0 0 16px rgba(37,99,235,0)', duration: 1, ease: 'power2.out' }) });
-
-      // Snap points: section starts, the end of any section taller than the screen, and each horizontal item
+      // Snap points: only the project cards, while the Projects section is pinned. The rest of the page scrolls freely.
       const layout = () => {
         const max = ScrollTrigger.maxScroll(window) || 1;
-        const pts = this.pos.map(p => p.start);
-        // Sections taller than the screen (common on phones) get an end snap point and scroll freely in between
-        // (the pinned Projects section is always exactly one screen tall)
-        this.tall = [];
-        [0, 2, 3, 4].forEach(k => {
-          // End point = where the section's bottom meets the bottom of the screen, measured from its real top
-          const el = $('[data-sec="' + k + '"]'), s = this.pos[k].start, top = el.getBoundingClientRect().top + window.scrollY, e = Math.min(max, top + el.offsetHeight - innerHeight);
-          if (el.offsetHeight > innerHeight + 40) { pts.push(e); this.tall.push([s, e]); }
-        });
-        hs.forEach(h => { pts.push(...h.snapPoints()); h.st.animation.vars.onUpdate.call(h.st.animation); });
-        this.snapPts = pts.map(v => v / max).sort((a, b) => a - b);
+        hs.forEach(h => h.st.animation.vars.onUpdate.call(h.st.animation));
+        const h = hs[0];
+        this.snapRange = [h.st.start / max, h.st.end / max];
+        this.snapPts = h.snapPoints().map(v => v / max).sort((a, b) => a - b);
       };
       ScrollTrigger.addEventListener('refresh', layout);
 
@@ -420,14 +511,14 @@ export default class Portfolio {
       ScrollTrigger.create({ start: 0, end: 'max', onUpdate: setNav });
       ScrollTrigger.addEventListener('refresh', setNav);
 
-      // GSAP snapping: section starts + each project card
+      // GSAP snapping: each project card, only inside the pinned Projects section
       if (!reduce) ScrollTrigger.create({
         start: 0, end: 'max',
         snap: {
           snapTo: v => {
-            if (!(this.props.snap ?? true) || !this.snapPts) return v;
-            const y = v * ScrollTrigger.maxScroll(window), m = innerHeight * 0.2;
-            if ((this.tall || []).some(([s, e]) => y > s + m && y < e - m)) return v;
+            if (!(this.props.snap ?? true) || !this.snapPts || !this.snapPts.length) return v;
+            const [s0, s1] = this.snapRange;
+            if (v < s0 || v > s1) return v;
             return this.snapPts.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
           },
           duration: { min: 0.3, max: 0.8 }, delay: 0.1, ease: 'power2.inOut'
@@ -435,27 +526,6 @@ export default class Portfolio {
       });
     });
 
-    // Ambient dot grid behind the hero and contact sections (every [data-grid] canvas)
-    const grids = $$('[data-grid]').map(cv => ({ cv, cx: cv.getContext('2d') }));
-    let t = 0;
-    this._tick = () => {
-      t += reduce ? 0 : 0.012;
-      grids.forEach(({ cv, cx }) => {
-        const r = cv.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > innerHeight || !(this.props.ambientGrid ?? true)) { cx.clearRect(0, 0, cv.width, cv.height); return; }
-        const dpr = Math.min(devicePixelRatio || 1, 2);
-        if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = r.width * dpr; cv.height = r.height * dpr; }
-        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        cx.clearRect(0, 0, r.width, r.height);
-        const gap = 30;
-        cx.fillStyle = 'rgba(37,99,235,.28)';
-        for (let y = gap / 2; y < r.height; y += gap) for (let x = gap / 2; x < r.width; x += gap) {
-          let px = x + Math.sin(t + y * 0.02) * 3, py = y + Math.cos(t + x * 0.015) * 3;
-          cx.beginPath(); cx.arc(px, py, 1.3, 0, 6.283); cx.fill();
-        }
-      });
-    };
-    gsap.ticker.add(this._tick);
     ScrollTrigger.refresh();
   }
 }

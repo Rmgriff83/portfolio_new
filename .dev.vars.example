@@ -1,0 +1,13 @@
+# Local settings for `npm run dev:functions` (the contact form's /api/contact). Copy this file to .dev.vars,
+# which git ignores. The real values go in the Cloudflare Pages dashboard instead (see README).
+
+# Cloudflare's published Turnstile test secret: always passes. Pairs with the test site key in src/config.js.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# 1 = don't send anything, just log the message in the terminal
+CONTACT_DRY_RUN=1
+
+# To send real test emails locally, set CONTACT_DRY_RUN=0 and fill these in:
+RESEND_API_KEY=
+CONTACT_TO=
+CONTACT_FROM=Portfolio <contact@rossgriffus.com>
