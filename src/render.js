@@ -55,7 +55,7 @@ export function renderPage(projects, toolbelt) {
       <article data-card="" data-index="${i}" aria-labelledby="card-title-${i}" style="display:block;cursor:pointer;flex:none;position:relative;width:clamp(320px,62vw,960px);height:100%;border-radius:0;overflow:hidden;background:#e5e7eb;box-shadow:0 16px 40px rgba(31,41,55,.14)">
         ${media}
         <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(to top,rgba(17,24,39,.97) 0%,rgba(17,24,39,.94) 34%,rgba(17,24,39,.62) 54%,rgba(17,24,39,.18) 74%,rgba(17,24,39,0) 100%);pointer-events:none"></div>
-        <div style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:12px;padding:clamp(20px,2.6vw,36px);pointer-events:none">
+        <div data-card-body="" style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:12px;padding:clamp(20px,2.6vw,36px);pointer-events:none">
           <div style="display:flex;align-items:baseline;gap:14px"><span data-card-num="" aria-hidden="true" style="font:500 12px 'JetBrains Mono',monospace;color:#f3f4f6;letter-spacing:.02em">${pad2(i + 1)}</span><h3 id="card-title-${i}" class="h-reset"><a ${href} data-card-title="" class="hv-card-title" style="font:600 clamp(24px,2.6vw,38px)/1.2 'Inter';letter-spacing:-.02em;color:#ffffff;pointer-events:auto">${esc(p.name)} <span aria-hidden="true">→</span></a></h3></div>
           <p style="margin:0;font-size:17px;line-height:1.4;color:#e5e7eb">${esc(p.desc)}</p>
           <ul role="list" aria-label="Skills" style="display:flex;flex-wrap:wrap;gap:8px">${p.skills.map(s => chip(onImage(s), '5px 12px', '14px')).join('')}</ul>

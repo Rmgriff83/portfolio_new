@@ -1,5 +1,80 @@
 [
   {
+    "id": "weblinguist",
+    "cat": "saas",
+    "name": "WebLinguist",
+    "desc": "Installable website translation widget built for SEO",
+    "image": "/assets/projects/weblinguist.webp",
+    "imageAlt": "The WebLinguist homepage on a laptop and a phone: the headline \"Instantly Translate Your Website & Reach More Customers\" beside a sample travel site with EN, ES and FR language buttons",
+    "imagePos": "55% 45%",
+    "link": "https://weblinguist.ai/",
+    "role": "Design, full stack development & DevOps",
+    "skills": [
+      "Laravel",
+      "Vue",
+      "Kubernetes"
+    ],
+    "tags": [
+      "Laravel",
+      "Vue",
+      "PHP",
+      "JavaScript",
+      "Gemini API",
+      "API Integration",
+      "Cloud Integrations",
+      "Kubernetes",
+      "Nginx",
+      "Lua",
+      "SEO",
+      "WordPress",
+      "Elementor",
+      "UX/UI"
+    ],
+    "tabs": [
+      {
+        "label": "Overview",
+        "paras": [
+          "WebLinguist is a customizable, installable widget that translates a website into other languages. It's built with Laravel and Vue on cloud storage and resources, and uses the Gemini API for translation. I designed the widget, the admin dashboard, the marketing website and the user experience from checkout to install.",
+          "The goal is SEO and reach: letting a business show up in search and speak to customers in other countries quickly and easily, without rebuilding its site for each language.",
+          "WebLinguist translates a page once, then keeps the translations current as the site changes, using hash matching to find new content. Caching is placed strategically throughout, from the widget script itself to the translation maps built from crawled content.",
+          "Running it as a business also meant reworking its infrastructure: the original Kubernetes setup, and the DNS offering it supported, were later consolidated onto a single server to bring costs down."
+        ]
+      },
+      {
+        "label": "Translation & Caching",
+        "paras": [
+          "When WebLinguist crawls a page, it breaks the content into pieces and hashes each one. Those hashes become a translation map: a lookup from each piece of original content to its translation in every language the site offers.",
+          "On later visits and crawls, the hashes are compared against the map. Anything that matches is served straight from the existing translation, and only new or changed content is sent to the Gemini API. New content gets translated automatically, and nothing already translated is paid for twice.",
+          "Caching sits at several layers. The widget script is cached so it loads fast on every page of every customer site, and the translation maps from crawled content are cached so translated pages are served without repeating work, along with caching in numerous other places along the way."
+        ]
+      },
+      {
+        "label": "DNS Offering",
+        "paras": [
+          "The first version of WebLinguist included a full DNS setup option. Instead of translating in the browser, a customer's translated pages were served by WebLinguist itself, running on the Nginx layer with Lua.",
+          "Lua scripts in Nginx rewrote each response on the way out, so visitors and search engines received fully translated HTML natively, with no JavaScript needed to swap the text in. For SEO, that's the ideal: every language is real, crawlable HTML.",
+          "One of the hardest challenges was making that architecture work for sites on managed hosts like WP Engine, which limit how DNS and traffic can be set up. Getting it right took work on the architecture and on the user experience and documentation, so customers on those hosts could follow the setup and get it working."
+        ]
+      },
+      {
+        "label": "Kubernetes to VPS",
+        "paras": [
+          "WebLinguist originally ran on a Kubernetes cluster, which made the full DNS offering possible. Over time, the cost of running that cluster became hard to justify.",
+          "I led a full restructure of the project: retiring the DNS offering and downscaling the Kubernetes cluster into a single, larger VPS node that runs everything the widget needs.",
+          "The move was planned in stages, with checkpoints along the way to confirm everything still worked before moving on, so customers didn't lose service while the platform underneath them changed. The result is a leaner, far cheaper setup with the same widget experience for customers."
+        ]
+      },
+      {
+        "label": "Design",
+        "paras": [
+          "I designed WebLinguist's marketing website, its admin dashboard and the widget itself, along with the full user experience from checkout through to installing the widget on a site.",
+          "The widget is customizable so it fits in on each customer's site, and the path from buying a plan to getting the widget live on a site is designed to be short and easy to follow.",
+          "The marketing website at weblinguist.ai is my design as well, built in WordPress and Elementor. It leads with the product's promise and shows it working, with a sample site switching languages right on the homepage, so visitors understand what WebLinguist does before they read a word of copy."
+        ]
+      }
+    ]
+  },
+  {
     "id": "hoop-shoot-league",
     "cat": "mobile",
     "name": "Hoop Shoot League",
@@ -147,6 +222,60 @@
     ]
   },
   {
+    "id": "sunriver-vip",
+    "cat": "wp",
+    "name": "Sunriver VIP",
+    "desc": "Luxury vacation rental site with direct booking",
+    "image": "/assets/projects/sunriver-vip.webp",
+    "imageAlt": "The Sable Rock Manor homepage on a laptop and a phone: the vaulted great room under the headline \"The house your whole reunion fits in.\", with a check-in, check-out and guests booking bar",
+    "imagePos": "55% 45%",
+    "link": "https://sunrivervip.com/",
+    "role": "Design & development",
+    "skills": [
+      "WordPress",
+      "Elementor",
+      "PHP"
+    ],
+    "tags": [
+      "WordPress",
+      "Elementor",
+      "PHP",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "API Integration",
+      "UX/UI"
+    ],
+    "tabs": [
+      {
+        "label": "Overview",
+        "paras": [
+          "Sunriver VIP is the direct-booking site for Sable Rock Manor, a luxury vacation rental in Caldera Springs, Sunriver, Oregon. I designed it and built it myself in WordPress and Elementor, on a fully custom child theme.",
+          "The design is built for luxury to match the clientele Sable Rock Manor attracts: an editorial serif headline, a dark and restrained palette with warm accents, and full-bleed video of the property that sells the setting before a word is read.",
+          "The child theme connects straight to OwnerRez, the house's booking and property management platform, so guests can see live rates, read reviews and book directly instead of going through Airbnb or VRBO. Fully custom Elementor sections carry the same design language, so new pages stay on brand.",
+          "A custom Concierge Chat plugin rounds it out, answering guests' questions from the house's own OwnerRez data and walking them toward a booking."
+        ]
+      },
+      {
+        "label": "OwnerRez Integration",
+        "paras": [
+          "The custom child theme is where the site meets OwnerRez. It talks to the OwnerRez API directly, so the information guests see always comes from the same system the owners use to run the house.",
+          "The availability calendar shows live nightly rates, pulled from OwnerRez rather than typed into the site, so pricing and open dates are always current.",
+          "Guest reviews are pulled in from OwnerRez as well, so new reviews appear on the site without anyone copying them over.",
+          "Direct booking runs through the same integration. Guests pick their dates and party size and book on the site itself, which keeps them on a branded experience and saves the owners the commission a listing site would take."
+        ]
+      },
+      {
+        "label": "Concierge Chat",
+        "paras": [
+          "Concierge Chat is a custom WordPress plugin that puts a chat assistant on every page. Guests can ask about Sable Rock Manor, its amenities, availability or the area and get an answer right away instead of hunting through pages, which makes the site easier to use and booking easier still.",
+          "The plugin builds on the [Concierge Chat project](#project:concierge-chat), which provides the core chat functionality and is covered in detail as its own project.",
+          "This version is hooked directly into the OwnerRez API. The concierge's knowledge is populated from OwnerRez itself, so its answers about the property, rates and open dates stay in step with the rest of the site, and it can point guests straight to booking when they're ready."
+        ]
+      }
+    ]
+  },
+  {
     "id": "bball-sim",
     "cat": "mobile",
     "name": "Bball Sim",
@@ -223,90 +352,15 @@
     ]
   },
   {
-    "id": "weblinguist",
-    "cat": "saas",
-    "name": "WebLinguist",
-    "desc": "Installable website translation widget built for SEO",
-    "image": "/assets/projects/weblinguist.webp",
-    "imageAlt": "The WebLinguist homepage on a laptop and a phone: the headline \"Instantly Translate Your Website & Reach More Customers\" beside a sample travel site with EN, ES and FR language buttons",
-    "imagePos": "55% 45%",
-    "link": "https://weblinguist.ai/",
-    "role": "Design, full stack development & DevOps",
-    "skills": [
-      "Laravel",
-      "Vue",
-      "Kubernetes"
-    ],
-    "tags": [
-      "Laravel",
-      "Vue",
-      "PHP",
-      "JavaScript",
-      "Gemini API",
-      "API Integration",
-      "Cloud Integrations",
-      "Kubernetes",
-      "Nginx",
-      "Lua",
-      "SEO",
-      "WordPress",
-      "Elementor",
-      "UX/UI"
-    ],
-    "tabs": [
-      {
-        "label": "Overview",
-        "paras": [
-          "WebLinguist is a customizable, installable widget that translates a website into other languages. It's built with Laravel and Vue on cloud storage and resources, and uses the Gemini API for translation. I designed the widget, the admin dashboard, the marketing website and the user experience from checkout to install.",
-          "The goal is SEO and reach: letting a business show up in search and speak to customers in other countries quickly and easily, without rebuilding its site for each language.",
-          "WebLinguist translates a page once, then keeps the translations current as the site changes, using hash matching to find new content. Caching is placed strategically throughout, from the widget script itself to the translation maps built from crawled content.",
-          "Running it as a business also meant reworking its infrastructure: the original Kubernetes setup, and the DNS offering it supported, were later consolidated onto a single server to bring costs down."
-        ]
-      },
-      {
-        "label": "Translation & Caching",
-        "paras": [
-          "When WebLinguist crawls a page, it breaks the content into pieces and hashes each one. Those hashes become a translation map: a lookup from each piece of original content to its translation in every language the site offers.",
-          "On later visits and crawls, the hashes are compared against the map. Anything that matches is served straight from the existing translation, and only new or changed content is sent to the Gemini API. New content gets translated automatically, and nothing already translated is paid for twice.",
-          "Caching sits at several layers. The widget script is cached so it loads fast on every page of every customer site, and the translation maps from crawled content are cached so translated pages are served without repeating work, along with caching in numerous other places along the way."
-        ]
-      },
-      {
-        "label": "DNS Offering",
-        "paras": [
-          "The first version of WebLinguist included a full DNS setup option. Instead of translating in the browser, a customer's translated pages were served by WebLinguist itself, running on the Nginx layer with Lua.",
-          "Lua scripts in Nginx rewrote each response on the way out, so visitors and search engines received fully translated HTML natively, with no JavaScript needed to swap the text in. For SEO, that's the ideal: every language is real, crawlable HTML.",
-          "One of the hardest challenges was making that architecture work for sites on managed hosts like WP Engine, which limit how DNS and traffic can be set up. Getting it right took work on the architecture and on the user experience and documentation, so customers on those hosts could follow the setup and get it working."
-        ]
-      },
-      {
-        "label": "Kubernetes to VPS",
-        "paras": [
-          "WebLinguist originally ran on a Kubernetes cluster, which made the full DNS offering possible. Over time, the cost of running that cluster became hard to justify.",
-          "I led a full restructure of the project: retiring the DNS offering and downscaling the Kubernetes cluster into a single, larger VPS node that runs everything the widget needs.",
-          "The move was planned in stages, with checkpoints along the way to confirm everything still worked before moving on, so customers didn't lose service while the platform underneath them changed. The result is a leaner, far cheaper setup with the same widget experience for customers."
-        ]
-      },
-      {
-        "label": "Design",
-        "paras": [
-          "I designed WebLinguist's marketing website, its admin dashboard and the widget itself, along with the full user experience from checkout through to installing the widget on a site.",
-          "The widget is customizable so it fits in on each customer's site, and the path from buying a plan to getting the widget live on a site is designed to be short and easy to follow.",
-          "The marketing website at weblinguist.ai is my design as well, built in WordPress and Elementor. It leads with the product's promise and shows it working, with a sample site switching languages right on the homepage, so visitors understand what WebLinguist does before they read a word of copy."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "sunriver-vip",
+    "id": "specht-properties",
     "cat": "wp",
-    "name": "Sunriver VIP",
-    "desc": "Luxury vacation rental site with direct booking",
-    "image": "/assets/projects/sunriver-vip.webp",
-    "imageAlt": "The Sable Rock Manor homepage on a laptop and a phone: the vaulted great room under the headline \"The house your whole reunion fits in.\", with a check-in, check-out and guests booking bar",
+    "name": "Specht Properties",
+    "desc": "Full WordPress site build in Elementor",
+    "image": "/assets/projects/specht-properties.webp",
+    "imageAlt": "The Specht Properties homepage on a laptop and a phone: a hero photo of a crane raising tilt-up concrete walls, under the headline \"Setting a New Standard in Commercial Development & Investment\"",
     "imagePos": "55% 45%",
-    "link": "https://sunrivervip.com/",
-    "role": "Design & development",
+    "link": "https://spechtprop.com/",
+    "role": "WordPress development",
     "skills": [
       "WordPress",
       "Elementor",
@@ -316,38 +370,29 @@
       "WordPress",
       "Elementor",
       "PHP",
-      "JavaScript",
       "HTML5",
       "CSS3",
-      "API Integration",
-      "UX/UI"
+      "JavaScript"
     ],
     "tabs": [
       {
         "label": "Overview",
         "paras": [
-          "Sunriver VIP is the direct-booking site for Sable Rock Manor, a luxury vacation rental in Caldera Springs, Sunriver, Oregon. I designed it and built it myself in WordPress and Elementor, on a fully custom child theme.",
-          "The design is built for luxury to match the clientele Sable Rock Manor attracts: an editorial serif headline, a dark and restrained palette with warm accents, and full-bleed video of the property that sells the setting before a word is read.",
-          "The child theme connects straight to OwnerRez, the house's booking and property management platform, so guests can see live rates, read reviews and book directly instead of going through Airbnb or VRBO. Fully custom Elementor sections carry the same design language, so new pages stay on brand.",
-          "A custom Concierge Chat plugin rounds it out, answering guests' questions from the house's own OwnerRez data and walking them toward a booking."
+          "A full WordPress site build for Specht Properties, developed in Elementor directly from the design templates the client provided. Every page was built to match those designs faithfully, with responsive layouts tuned for desktop, tablet and phone.",
+          "The project ran on the client's timeline and was delivered on schedule, with the design matched page for page and a site the client can maintain and extend themselves through Elementor.",
+          "The key piece was the Portfolio: a custom embedded map of the company's properties alongside a filterable archive of them, both driven by the same Elementor custom query rather than a third-party map plugin."
         ]
       },
       {
-        "label": "OwnerRez Integration",
+        "label": "Portfolio",
         "paras": [
-          "The custom child theme is where the site meets OwnerRez. It talks to the OwnerRez API directly, so the information guests see always comes from the same system the owners use to run the house.",
-          "The availability calendar shows live nightly rates, pulled from OwnerRez rather than typed into the site, so pricing and open dates are always current.",
-          "Guest reviews are pulled in from OwnerRez as well, so new reviews appear on the site without anyone copying them over.",
-          "Direct booking runs through the same integration. Guests pick their dates and party size and book on the site itself, which keeps them on a branded experience and saves the owners the commission a listing site would take."
-        ]
-      },
-      {
-        "label": "Concierge Chat",
-        "paras": [
-          "Concierge Chat is a custom WordPress plugin that puts a chat assistant on every page. Guests can ask about Sable Rock Manor, its amenities, availability or the area and get an answer right away instead of hunting through pages, which makes the site easier to use and booking easier still.",
-          "The plugin builds on the [Concierge Chat project](#project:concierge-chat), which provides the core chat functionality and is covered in detail as its own project.",
-          "This version is hooked directly into the OwnerRez API. The concierge's knowledge is populated from OwnerRez itself, so its answers about the property, rates and open dates stay in step with the rest of the site, and it can point guests straight to booking when they're ready."
-        ]
+          "The Portfolio page shows Specht's properties two ways at once: as pins on a custom embedded map, and as a project archive below it. The map comes from an embedded maps integration that reads each property's location, while the archive is a separate Elementor archive widget.",
+          "What ties them together is a custom Elementor query. Both the map's locations and the archive run through that one query, so they always show the same set of properties. Add or update a property in WordPress and the pin and the archive entry appear together, with no code changes."
+        ],
+        "link": {
+          "href": "https://spechtprop.com/projects/",
+          "text": "View the Portfolio"
+        }
       }
     ]
   },
@@ -418,51 +463,6 @@
           "I built a custom WordPress plugin for the Max Access widget, so WordPress site owners could add it without editing their theme.",
           "The plugin handled the JavaScript integration for them and gave them settings in the WordPress dashboard to customize the widget, keeping setup and changes inside the tools they already used."
         ]
-      }
-    ]
-  },
-  {
-    "id": "specht-properties",
-    "cat": "wp",
-    "name": "Specht Properties",
-    "desc": "Full WordPress site build in Elementor",
-    "image": "/assets/projects/specht-properties.webp",
-    "imageAlt": "The Specht Properties homepage on a laptop and a phone: a hero photo of a crane raising tilt-up concrete walls, under the headline \"Setting a New Standard in Commercial Development & Investment\"",
-    "imagePos": "55% 45%",
-    "link": "https://spechtprop.com/",
-    "role": "WordPress development",
-    "skills": [
-      "WordPress",
-      "Elementor",
-      "PHP"
-    ],
-    "tags": [
-      "WordPress",
-      "Elementor",
-      "PHP",
-      "HTML5",
-      "CSS3",
-      "JavaScript"
-    ],
-    "tabs": [
-      {
-        "label": "Overview",
-        "paras": [
-          "A full WordPress site build for Specht Properties, developed in Elementor directly from the design templates the client provided. Every page was built to match those designs faithfully, with responsive layouts tuned for desktop, tablet and phone.",
-          "The project ran on the client's timeline and was delivered on schedule, with the design matched page for page and a site the client can maintain and extend themselves through Elementor.",
-          "The key piece was the Portfolio: a custom embedded map of the company's properties alongside a filterable archive of them, both driven by the same Elementor custom query rather than a third-party map plugin."
-        ]
-      },
-      {
-        "label": "Portfolio",
-        "paras": [
-          "The Portfolio page shows Specht's properties two ways at once: as pins on a custom embedded map, and as a project archive below it. The map comes from an embedded maps integration that reads each property's location, while the archive is a separate Elementor archive widget.",
-          "What ties them together is a custom Elementor query. Both the map's locations and the archive run through that one query, so they always show the same set of properties. Add or update a property in WordPress and the pin and the archive entry appear together, with no code changes."
-        ],
-        "link": {
-          "href": "https://spechtprop.com/projects/",
-          "text": "View the Portfolio"
-        }
       }
     ]
   }

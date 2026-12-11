@@ -13,6 +13,7 @@ a:hover{color:#2563eb}
 .hv-mail:hover{color:#2563eb !important;border-color:#2563eb !important}
 .hv-card-title:hover{color:#d1d5db !important}
 .hv-close:hover{background:#ffffff !important}
+.hv-plain:hover{color:#d1d5db !important}
 .hv-tab:hover{color:#111827 !important}
 
 /* Empty project image, same look as the design's <image-slot> placeholder */
@@ -62,6 +63,8 @@ a:hover{color:#2563eb}
   [data-highlights] .hl-card{grid-template-columns:minmax(0,1fr);grid-template-areas:"big" "sub" "txt";padding:16px 0 !important}
   [data-highlights] .hl-big{font-size:22px !important;margin-bottom:4px}
 }
+/* Phones: no drop shadow on the hero headshot */
+@media (max-width:640px){[data-hero-photo]{box-shadow:none !important}}
 /* Phones: no 01 / 07 SCROLL counter beside the Recent Projects title */
 @media (max-width:640px){[data-pcount]{display:none !important}}
 /* Project filters: segmented buttons under the Recent Projects title */
@@ -130,7 +133,7 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
 @media (max-width:640px){
   /* Hero intro text */
   div[data-hero-intro] > p{font-size:18px !important;line-height:1.35 !important}
-  div[data-hero-intro]{margin-top:32px}
+  div[data-hero-intro]{margin-top:57px}
   [data-hero-facts]{gap:2px 20px !important}
   /* Project cards (title size is set with the card width rules above) */
   [data-card] p{font-size:15px !important}
@@ -159,7 +162,7 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
    lets them escape the dialog's overflow clipping. The width math matches openProject() in animations.js. */
 @media (max-width:1023px){[data-modal-head]{padding-left:76px !important;padding-right:76px !important}}
 @media (min-width:1024px){
-  [data-modal-prev],[data-modal-next]{position:fixed !important;top:50% !important}
+  [data-modal-prev],[data-modal-next]{position:fixed !important;top:calc(50% + 20px) !important}
   [data-modal-prev]{left:calc((100vw - min(100vw - 160px, 1120px)) / 2 - 59px) !important}
   [data-modal-next]{right:auto !important;left:calc((100vw + min(100vw - 160px, 1120px)) / 2 + 15px) !important}
 }
@@ -167,6 +170,13 @@ main:focus,[data-sec]:focus,[data-tab-panel]:focus:not(:focus-visible){outline:n
 @media (max-width:480px){
   [data-modal-prev]{left:10px !important}[data-modal-next]{right:10px !important}
   [data-modal-head]{padding-left:64px !important;padding-right:64px !important}
+}
+/* Phones: the project popup's header is a slim dark band with just the title (no picture or video, no blurb),
+   centered between the previous/next arrows; the close button is a plain white × tucked into the corner.
+   openProject() opens the header to 138px here instead of 42% of the popup's height. */
+@media (max-width:640px){
+  [data-modal-img],[data-modal-video],[data-modal-shade],[data-modal-desc]{display:none !important}
+  [data-modal-head]{top:0;justify-content:center;padding-top:28px !important;padding-bottom:16px !important}
 }
 
 /* ---- Contact form (site additions; not in the design file) ---- */

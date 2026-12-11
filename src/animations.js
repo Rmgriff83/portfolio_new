@@ -98,7 +98,8 @@ export default class Portfolio {
     const tl = gsap.timeline({ onComplete: () => { this._modalBusy = false; this._inkSel = null; this.updateInk(); updateTabFades(); } })
       .to(bd, { autoAlpha: 1, duration: 0.4 }, 0)
       .to(m, { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h, duration: 0.75, ease: 'power3.inOut' }, 0)
-      .to(media, { height: Math.round(h * 0.42), duration: 0.75, ease: 'power3.inOut' }, 0)
+      // Phones get a slim title band instead of the picture header (see the 640px rules in styles.css)
+      .to(media, { height: matchMedia('(max-width: 640px)').matches ? 138 : Math.round(h * 0.42), duration: 0.75, ease: 'power3.inOut' }, 0)
       .add(() => { this._inkSel = null; this.updateInk(); updateTabFades(); }, 0.55)
       .to([body, ...close], { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.55);
     // Reduced motion: no morph, the dialog simply appears
@@ -372,6 +373,19 @@ export default class Portfolio {
           y: 40, opacity: 0.25, duration: 0.7, ease: 'power3.out',
           scrollTrigger: { containerAnimation: h.tween, trigger: c, start: 'left 92%', toggleActions: 'play none none reverse' }
         }));
+        // Each card's text (title, description, skills) fades up in turn, the same reveal the section text uses.
+        // Cards already in view when the section arrives reveal as it scrolls in; the rest as they slide into view.
+        if (!reduce) all.forEach(c => {
+          const parts = $$('[data-card-body] > *', c);
+          if (!parts.length) return;
+          const inView = c.offsetLeft < clip.clientWidth * 0.9;
+          gsap.from(parts, {
+            y: 28, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07,
+            scrollTrigger: inView
+              ? { trigger: sec, start: 'top 70%', once: true }
+              : { containerAnimation: h.tween, trigger: c, start: 'left 85%', once: true }
+          });
+        });
         // Keyboard focus on an item: bring it on screen by scrolling to its snap point (the browser would
         // otherwise scroll the overflow-hidden clip sideways and desync the track)
         track.addEventListener('focusin', e => {
@@ -442,13 +456,18 @@ export default class Portfolio {
       // pre-script hiding from index.html can come off in the same frame with nothing visible in between.
       document.documentElement.classList.remove('hero-pending');
 
+      // Underline under "Hey, I'm Ross!" draws in once the intro has slid into place
+      const heroMarker = $('[data-hero-marker]');
+      if (heroMarker) gsap.to(heroMarker, { scaleX: 1, duration: 0.7, ease: 'power3.inOut', delay: reduce ? 0 : 1.0 });
+
       this.pos = [];
       $$('[data-sec]').forEach((sec, i) => {
         const h = i === 1 ? hs[0] : null;
         this.pos[i] = h ? h.st : ScrollTrigger.create({ trigger: sec, start: 'top top' });
-        const tl = gsap.timeline({ paused: true }), marker = $('[data-marker]', sec);
-        // Not every section has a marker (the toolbelt's title doesn't)
-        if (marker) tl.to(marker, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' }, i === 0 && !reduce ? 1.0 : 0.15);
+        // The hero's marker draws once on load (above) rather than with the section; not every section has a
+        // marker (the toolbelt's title doesn't)
+        const tl = gsap.timeline({ paused: true }), marker = i === 0 ? null : $('[data-marker]', sec);
+        if (marker) tl.to(marker, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' }, 0.15);
         ScrollTrigger.create({
           trigger: sec, start: 'top 55%', end: h ? () => '+=' + (innerHeight * 1.1 + h.dist()) : 'bottom 45%',
           onToggle: s => (s.isActive ? tl.play() : tl.reverse())
