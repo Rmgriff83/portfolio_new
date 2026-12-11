@@ -160,7 +160,7 @@
     "id": "concierge-chat",
     "cat": "saas",
     "name": "Concierge Chat",
-    "desc": "Installable AI chat widget for any website (in progress)",
+    "desc": "AI chat plugin for WordPress sites (in progress)",
     "image": "/assets/projects/concierge-chat.webp",
     "imageAlt": "The Concierge chat on the Sable Rock Manor site, shown on a phone and a laptop, greeting the visitor and offering help with the house, availability and pricing, or things to do nearby",
     "imagePos": "55% 45%",
@@ -184,7 +184,7 @@
       {
         "label": "Overview",
         "paras": [
-          "Concierge Chat is a full AI chat widget that a site owner can install on their website. It's built on Laravel with Claude as the AI model, and it's still a work in progress, currently used as an internal tool. I handled all of it: design, product development and development.",
+          "Concierge Chat is a full AI chat assistant that a site owner can add to their WordPress site as a plugin. It's built on Laravel with Claude as the AI model, and it's still a work in progress, currently used as an internal tool. I handled all of it: design, product development and development.",
           "Owners load it with information about their business and set the tone it should speak in. From there it answers visitors' everyday questions on its own, and passes along anything it can't answer to an email address the owner chooses.",
           "Safety was a priority from the start. Numerous safety checks and test suites keep it from being misused, and it stays within spending limits the owner controls."
         ]
@@ -214,9 +214,52 @@
       {
         "label": "Two Versions",
         "paras": [
-          "There are currently two versions of the widget, both running on the same backend.",
-          "The first is the generic Concierge Chat widget, which any site can install and load with its own information and tone.",
+          "There are currently two versions of the plugin, both running on the same backend.",
+          "The first is the standard Concierge Chat plugin, which any WordPress site can install and load with its own information and tone.",
           "The second is built for [Sunriver VIP](#project:sunriver-vip) and integrated fully with the OwnerRez API. Its knowledge is populated straight from OwnerRez, so it can answer questions about the house, availability and pricing with the same live information the rest of the site uses."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eugene-mindworks",
+    "cat": "wp",
+    "name": "Eugene Mindworks",
+    "desc": "Coworking space site, fully redesigned and rebuilt in WordPress, with the Concierge Chat plugin",
+    "image": "/assets/projects/eugene-mindworks.webp",
+    "imageAlt": "The Eugene Mindworks homepage on a laptop and a phone: a dusk photo of the brick coworking building at 5th & Pearl under the headline \"Work Downtown.\", with Google review stars and a private office pricing card",
+    "imagePos": "50% 45%",
+    "link": "https://eugenemindworks.com/",
+    "role": "Design & development",
+    "skills": [
+      "WordPress",
+      "Elementor",
+      "PHP"
+    ],
+    "tags": [
+      "WordPress",
+      "Elementor",
+      "PHP",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "Claude API",
+      "UX/UI"
+    ],
+    "tabs": [
+      {
+        "label": "Overview",
+        "paras": [
+          "Eugene Mindworks is a coworking space at 5th and Pearl in downtown Eugene, Oregon. I designed the new site and rebuilt it from the ground up in WordPress and Elementor, replacing the old site entirely.",
+          "The design leads with the building itself: a full-bleed dusk photo of the brick storefront, a bold \"Work Downtown.\" headline and Google reviews up front. Clear pricing cards for private offices and flex memberships follow, each with its own Book a Tour button, so visitors can see what it costs and take the next step without hunting.",
+          "Everything is built in Elementor with reusable sections, so the team can keep pricing, events and pages up to date themselves while the site stays on brand."
+        ]
+      },
+      {
+        "label": "Concierge Chat",
+        "paras": [
+          "The site runs the base version of [Concierge Chat](#project:concierge-chat), the AI chat plugin for WordPress covered as its own project. Visitors can ask about workspace options, pricing, meeting rooms and amenities and get an answer right away, at any hour.",
+          "Unlike the [Sunriver VIP](#project:sunriver-vip) version, which is wired into OwnerRez, this is the standard plugin: its answers come from Eugene Mindworks' own information, with no booking platform behind it."
         ]
       }
     ]
