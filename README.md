@@ -20,7 +20,7 @@ All project content lives in **`src/data/projects.json`**. Array order is displa
   "cat": "wp",
   "name": "Specht Properties",
   "desc": "Full WordPress site build",
-  "image": "/assets/projects/specht-properties.jpg",
+  "image": "/assets/projects/specht-properties.webp",
   "imageAlt": "Specht Properties home page",
   "link": "https://example.com",
   "role": "Design & development",
